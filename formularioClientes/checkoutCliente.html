@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pedido (Cliente) ❄️ | Bolis Súper Fríos</title>
+    <link rel="stylesheet" href="checkoutCliente.css">
+
+    <!-- Inicialización de EmailJS para enviar correos electrónicos desde el formulario  -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script type="text/javascript">
+  (function() {
+    emailjs.init({ publicKey: "JfJdyYX8Qm_f2Yp0i" });
+  })();
+</script>
+
+</head>
+<body>
+    <div id="freezer-background-checkout"></div>
+    <div id="aviso-minimo-overlay">
+
+    <div class="aviso-minimo-card">
+    <div class="aviso-minimo-icono" id="aviso-minimo-icono">🧊</div>
+    <p class="aviso-minimo-titulo" id="aviso-minimo-titulo">Pedido muy pequeño</p>
+    <p class="aviso-minimo-texto" id="aviso-minimo-mensaje"></p>
+    <button class="aviso-minimo-btn" onclick="cerrarAvisoMinimo()">Entendido</button>
+</div>
+    </div>
+
+    <a href="../index.html" class="btn-volver-fijo">← Volver al catálogo</a>
+
+    <!-- Cristales de hielo en las esquinas de la pantalla -->
+    <div class="ice-corner ice-corner-tl">🔷</div>
+    <div class="ice-corner ice-corner-tr">🔷</div>
+    <div class="ice-corner ice-corner-bl">🔷</div>
+    <div class="ice-corner ice-corner-br">🔷</div>
+
+    <div class="checkout-wrapper" id="checkoutWrapperCliente">
+        <div class="header-checkout">
+            <h1>Despacho de Pedido</h1>
+            <p>Ingresa tus datos de entrega para coordinar tu envío</p>
+        </div>
+
+        <div class="order-summary-box">
+            <div class="summary-title">
+                <span>Productos Seleccionados</span>
+                <span>Cant.</span>
+            </div>
+            <div id="productosListaContainer">
+                </div>
+            <div class="precio-resumen-box" id="precioResumenBox" style="display:none;">
+                <div class="precio-linea"><span>Subtotal</span><span id="precioSubtotal">$0</span></div>
+                <div class="precio-linea"><span>Domicilio</span><span id="precioDomicilio">$0</span></div>
+                <div class="precio-linea total"><span>Total a pagar</span><span id="precioTotal">$0</span></div>
+            </div>
+        </div>
+
+        <form id="clientOrderForm" action="https://formspree.io/f/xqeokyyg" method="POST">
+
+            <div class="form-group">
+                <label for="nombreCliente">Nombre Completo</label>
+                <input type="text" id="nombreCliente" name="Nombre_Cliente" placeholder="Ej. Camilo Fuentes" required>
+            </div>
+
+            <div class="form-group">
+                <label for="celularCliente">Número de Celular</label>
+                <input type="tel" id="celularCliente" name="Celular_Cliente" placeholder="Ej. 3001234567" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="direccionCliente">Dirección de Entrega</label>
+                    <input type="text" id="direccionCliente" name="Direccion_Entrega" placeholder="Calle, Carrera, Apto, Casa" required>
+                </div>
+                <div class="form-group">
+                    <label for="barrioCliente">Barrio</label>
+                    <input type="text" id="barrioCliente" name="Barrio" placeholder="Ej. Ditaires" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="municipioCliente">Municipio</label>
+                <select id="municipioCliente" name="Municipio" required>
+                    <option value="Itagüí">Itagüí</option>
+                    <option value="Medellín">Medellín</option>
+                    <option value="Envigado">Envigado</option>
+                    <option value="Sabaneta">Sabaneta</option>
+                    <option value="Otro">Otro sector</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="metodoPago">Método de Pago Preferido</label>
+                <select id="metodoPago" name="Metodo_Pago" required onchange="manejarCambioMetodoPago()">
+                    <option value="Contraentrega">Pago Contraentrega</option>
+                    <option value="Bancolombia">Transferencia Bancolombia</option>
+                </select>
+            </div>
+
+            <div id="flujoTransferencia">
+                <p>1️⃣ Realiza la transferencia exacta por el <strong>total a pagar</strong> a esta cuenta:</p>
+                <span class="cuenta-bancaria">Bancolombia Ahorros: 245-000057-00</span>
+                <p>2️⃣ Toma una <strong>captura de pantalla</strong> del comprobante de pago.</p>
+                <p>3️⃣ Envíanos la captura por WhatsApp para confirmar tu orden:</p>
+                <a href="https://api.whatsapp.com/send?phone=573193833335&text=Hola%2C%20acabo%20de%20realizar%20el%20pago%20por%20transferencia%2C%20adjunto%20mi%20comprobante." target="_blank" class="btn-whatsapp-comprobante">
+                    Enviar comprobante por WhatsApp 💬
+                </a>
+                <p style="margin-top:8px; font-size:0.82rem;">Te confirmaremos tu orden por ese mismo chat. ✅</p>
+            </div>
+
+            <div class="form-group">
+                <label for="notasCliente">Notas Especiales (Opcional)</label>
+                <textarea id="notasCliente" name="Notas_Especiales" placeholder="Ej. Tocar el timbre del portón blanco, llevar cambio de $50.000..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit-order">Enviar Pedido</button>
+            </form>
+
+            <button type="button" id="btnWhatsappCliente" class="btn-submit-order" style="background: #25d366; margin-top: 10px;" onclick="enviarPorWhatsAppManual()">
+                Realizar pedido vía WhatsApp 💬
+            </button>
+
+    </div>
+
+    <div id="pantallaConfirmacionFinal">
+        <div class="confirmacion-icono">✅</div>
+        <p class="confirmacion-titulo">¡Pedido Confirmado!</p>
+        <p class="confirmacion-texto">
+            Gracias por tu compra. Ya recibimos tu pedido y muy pronto<br>
+            nos comunicaremos contigo para coordinar la entrega. ❄️
+        </p>
+        <p class="confirmacion-ticket-label">Tu número de ticket de seguimiento:</p>
+        <div class="confirmacion-ticket-num" id="ticketFinalMostrado">N01 010126</div>
+        <div style="margin-top:1.5rem;">
+            <a href="../index.html" class="btn-volver-fijo" style="position:static; display:inline-flex;">← Volver al inicio</a>
+        </div>
+    </div>
+
+    <script src="checkoutCliente.js"></script>
+</body>
+</html>

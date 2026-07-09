@@ -1,0 +1,274 @@
+let carrito = JSON.parse(localStorage.getItem('carritoBolis')) || {};
+let procesandoPedido = false;
+
+const PRECIO_POR_DOCENA = 24000;
+const COSTO_DOMICILIO   = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderizarResumenDistribuidor();
+});
+
+function guardarCarrito() {
+    localStorage.setItem('carritoBolis', JSON.stringify(carrito));
+}
+
+function modificarCantidadCheckout(id, delta) {
+    if (!carrito[id]) return;
+    carrito[id].cantidad += delta;
+
+    if (carrito[id].cantidad <= 0) {
+        delete carrito[id];
+    } else {
+        const tirasTotal = carrito[id].cantidad * 12;
+        carrito[id].nombre = `${tirasTotal} tiras x5 mini bolis`;
+    }
+
+    guardarCarrito();
+    renderizarResumenDistribuidor();
+}
+
+function renderizarResumenDistribuidor() {
+    const container = document.getElementById('productosDistribuidorContainer');
+    const cajaPrecios = document.getElementById('precioResumenBox');
+    container.innerHTML = '';
+
+    const productosIds = Object.keys(carrito);
+
+    if (productosIds.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; text-align:center; font-size:0.9rem;">No hay bolis cargados en el carrito.</p>`;
+        cajaPrecios.style.display = 'none';
+        return;
+    }
+
+    let subtotal = 0;
+
+    productosIds.forEach(id => {
+        const item = carrito[id];
+        const subtotalItem = item.cantidad * PRECIO_POR_DOCENA;
+        subtotal += subtotalItem;
+
+        container.innerHTML += `
+            <div class="item-carrito-editable">
+                <span class="item-info-nombre">📦 ${item.nombre}</span>
+                <div class="item-controles-qty">
+                    <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', -1)">-</button>
+                    <span class="qty-display-mini">${item.cantidad}</span>
+                    <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', 1)">+</button>
+                </div>
+                <span class="item-subtotal">$${subtotalItem.toLocaleString('es-CO')}</span>
+            </div>
+        `;
+    });
+
+    const total = subtotal + COSTO_DOMICILIO;
+    document.getElementById('precioSubtotal').innerText = `$${subtotal.toLocaleString('es-CO')}`;
+    document.getElementById('precioDomicilio').innerText = `$${COSTO_DOMICILIO.toLocaleString('es-CO')}`;
+    document.getElementById('precioTotal').innerText = `$${total.toLocaleString('es-CO')}`;
+    cajaPrecios.style.display = 'block';
+}
+
+function calcularTotalAPagar() {
+    const docenas = Object.values(carrito).reduce((acc, item) => acc + item.cantidad, 0);
+    return docenas * PRECIO_POR_DOCENA + COSTO_DOMICILIO;
+}
+
+function mostrarAvisoMinimo(mensaje) {
+    const overlay = document.getElementById('aviso-minimo-overlay');
+    const texto = document.getElementById('aviso-minimo-mensaje');
+    const titulo = document.getElementById('aviso-minimo-titulo');
+    const icono = document.getElementById('aviso-minimo-icono');
+    if (!overlay || !texto) return;
+    if (titulo) titulo.innerText = 'Pedido muy pequeño';
+    if (icono) icono.innerText = '🧊';
+    texto.innerHTML = mensaje;
+    overlay.classList.add('aviso-visible');
+}
+
+// Nuevo: aviso informativo genérico, NO relacionado con pedido mínimo.
+// Reutiliza la misma tarjeta visual, pero con su propio título e ícono.
+function mostrarAvisoInfo(mensaje, titulo = 'Aviso', icono = '📲') {
+    const overlay = document.getElementById('aviso-minimo-overlay');
+    const texto = document.getElementById('aviso-minimo-mensaje');
+    const tituloEl = document.getElementById('aviso-minimo-titulo');
+    const iconoEl = document.getElementById('aviso-minimo-icono');
+    if (!overlay || !texto) return;
+    if (tituloEl) tituloEl.innerText = titulo;
+    if (iconoEl) iconoEl.innerText = icono;
+    texto.innerHTML = mensaje;
+    overlay.classList.add('aviso-visible');
+}
+
+
+function cerrarAvisoMinimo() {
+    const overlay = document.getElementById('aviso-minimo-overlay');
+    if (overlay) overlay.classList.remove('aviso-visible');
+}
+
+// MOSTRAR/OCULTAR FLUJO DE TRANSFERENCIA
+function manejarCambioMetodoPago() {
+    const metodo = document.getElementById('metodoPago').value;
+    const flujo = document.getElementById('flujoTransferencia');
+    if (metodo === 'Bancolombia') {
+        flujo.classList.add('visible');
+    } else {
+        flujo.classList.remove('visible');
+    }
+}
+
+function generarNumeroTicket() {
+    const CLAVE_CONTADOR = 'bolisContadorPedidosGlobal';
+    let contador = parseInt(localStorage.getItem(CLAVE_CONTADOR) || '0', 10);
+    contador += 1;
+    localStorage.setItem(CLAVE_CONTADOR, contador.toString());
+
+    const hoy = new Date();
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const anio = String(hoy.getFullYear()).slice(-2);
+
+    return `N${String(contador).padStart(2, '0')} ${dia}${mes}${anio}`;
+}
+const EMAILJS_SERVICE_ID  = 'service_gm8ascn';
+const EMAILJS_TEMPLATE_ID = 'template_051es9t';
+
+// Manejo del envío del formulario de pedido mayorista
+
+document.getElementById('distributorForm').addEventListener('submit', async function(event) {
+    event.preventDefault();
+    if (procesandoPedido) return;
+
+    if (Object.keys(carrito).length === 0) {
+        mostrarAvisoMinimo("Selecciona productos antes de enviar la orden mayorista.");
+        return;
+    }
+
+    procesandoPedido = true;
+    const form = event.target;
+    const btnEnviar = form.querySelector('button[type="submit"]');
+    const btnWhatsapp = document.getElementById('btnWhatsappDistribuidor');
+
+    if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.style.opacity = '0.6'; btnEnviar.textContent = 'Radicando...'; }
+    if (btnWhatsapp) btnWhatsapp.disabled = true;
+
+    const ticket = generarNumeroTicket();
+
+    let listaProductosTexto = '';
+    Object.values(carrito).forEach(item => {
+        listaProductosTexto += `- ${item.nombre} (Cantidad: ${item.cantidad}) - $${(item.cantidad * PRECIO_POR_DOCENA).toLocaleString('es-CO')}\n`;
+    });
+
+    const total = calcularTotalAPagar();
+
+    const templateParams = {
+        ticket: ticket,
+        canal: 'Distribuidor / Mayorista',
+        nombre: document.getElementById('nombreContacto').value,
+        celular: document.getElementById('celularDistribuidor').value,
+        direccion: document.getElementById('direccionNegocio').value,
+        barrio: document.getElementById('barrioNegocio').value,
+        municipio: document.getElementById('municipioNegocio').value,
+        metodo_pago: document.getElementById('metodoPago').value,
+        detalle_pedido: listaProductosTexto,
+        subtotal: `$${(total - COSTO_DOMICILIO).toLocaleString('es-CO')}`,
+        domicilio: `$${COSTO_DOMICILIO.toLocaleString('es-CO')}`,
+        total: `$${total.toLocaleString('es-CO')}`,
+        notas: `Negocio: ${document.getElementById('nombreNegocio').value} | NIT/CC: ${document.getElementById('identificacionComercial').value} | Detalles: ${document.getElementById('comentariosDistribuidor').value || 'Ninguno'}`
+    };
+
+    try {
+        const response = await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+
+        if (response.status === 200) {
+            localStorage.removeItem('carritoBolis');
+            mostrarConfirmacionFinal(ticket);
+        } else {
+            mostrarAvisoMinimo("Hubo un problema al enviar. Por favor intenta por WhatsApp.");
+            procesandoPedido = false;
+            if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Radicar Orden Mayorista 🏢'; }
+            if (btnWhatsapp) btnWhatsapp.disabled = false;
+        }
+    } catch (error) {
+        console.error("Error EmailJS:", error);
+        mostrarAvisoMinimo("Error de red. Usa el botón de WhatsApp para continuar.");
+        procesandoPedido = false;
+        if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Radicar Orden Mayorista 🏢'; }
+        if (btnWhatsapp) btnWhatsapp.disabled = false;
+    }
+});
+
+function enviarDistribuidorWhatsApp() {
+    if (procesandoPedido) return;
+
+    if (Object.keys(carrito).length === 0) {
+        mostrarAvisoMinimo("Selecciona productos antes de enviar.");
+        return;
+    }
+
+    const btnWhatsapp = document.getElementById('btnWhatsappDistribuidor');
+    if (btnWhatsapp) {
+        if (btnWhatsapp.disabled) return;
+        btnWhatsapp.disabled = true;
+        setTimeout(() => { btnWhatsapp.disabled = false; }, 3000);
+    }
+
+    const contacto  = document.getElementById('nombreContacto').value;
+    const negocio   = document.getElementById('nombreNegocio').value;
+    const nitCc     = document.getElementById('identificacionComercial').value;
+    const telefono  = document.getElementById('celularDistribuidor').value;
+    const direccion = document.getElementById('direccionNegocio').value;
+    const barrio    = document.getElementById('barrioNegocio').value;
+    const municipio = document.getElementById('municipioNegocio').value;
+    const comentarios = document.getElementById('comentariosDistribuidor').value || 'Ninguno';
+
+    let listaProductosTexto = '';
+    Object.values(carrito).forEach(item => {
+        listaProductosTexto += `- ${item.nombre} (Cantidad: ${item.cantidad}) - $${(item.cantidad * PRECIO_POR_DOCENA).toLocaleString('es-CO')}\n`;
+    });
+
+    const total = calcularTotalAPagar();
+    const ticket = generarNumeroTicket(); // seguimos generándolo: mantiene el contador sincronizado
+
+    const mensajeDistribuidor =
+        `Hola Bolis, quiero ser distribuidor 🏢❄️\n\n` +
+        `🏢 *AL POR MAYOR - ORDEN DE REPOSICIÓN* 🏢\n\n` +
+        `🎫 *Ticket:* ${ticket}\n` +
+        `🏪 *Establecimiento:* ${negocio}\n` +
+        `👤 *Encargado:* ${contacto}\n` +
+        `🆔 *NIT/CC:* ${nitCc}\n` +
+        `📞 *Teléfono:* ${telefono}\n` +
+        `📍 *Dirección local:* ${direccion}, ${barrio} (${municipio})\n\n` +
+        `📦 *CANTIDADES SOLICITADAS:*\n${listaProductosTexto}\n` +
+        `💰 *Total a pagar:* $${total.toLocaleString('es-CO')}\n` +
+        `🚛 *Detalles Adicionales:* ${comentarios}`;
+
+    const urlFinal = `https://api.whatsapp.com/send?phone=573193833335&text=${encodeURIComponent(mensajeDistribuidor)}`;
+
+    // Abrimos WhatsApp PRIMERO. Si el navegador bloquea la ventana,
+    // window.open() devuelve null y ahí lo detectamos.
+    const ventanaWhatsapp = window.open(urlFinal, '_blank');
+
+    if (!ventanaWhatsapp) {
+        mostrarAvisoMinimo(
+            'Tu navegador bloqueó la ventana de WhatsApp. Por favor habilita las ventanas emergentes para este sitio e inténtalo de nuevo.'
+        );
+        if (btnWhatsapp) btnWhatsapp.disabled = false;
+        return;
+    }
+
+    // Ya NO mostramos mostrarConfirmacionFinal(ticket) aquí, porque no
+    // tenemos forma de saber si el usuario realmente presionó "Enviar"
+    // dentro de WhatsApp. El ticket ya queda visible dentro del mensaje,
+    // así que no hace falta repetirlo en una pantalla de "confirmado".
+    localStorage.removeItem('carritoBolis');
+    mostrarAvisoInfo(
+        'Se abrió WhatsApp con tu pedido. Recuerda darle <strong>Enviar</strong> dentro del chat para completar tu orden.',
+        'Pedido enviado por WhatsApp',
+        '📲'
+    );
+}
+
+function mostrarConfirmacionFinal(ticket) {
+    document.getElementById('checkoutWrapperDistribuidor').style.display = 'none';
+    document.getElementById('ticketFinalMostrado').innerText = ticket;
+    document.getElementById('pantallaConfirmacionFinal').classList.add('visible');
+}
