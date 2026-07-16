@@ -795,6 +795,21 @@ body.arctic-mode .nav-links a:hover {
     transform: translateY(0);
 }
 
+
+/* Agrego la indicación de tocar los sabores */
+
+.sabores-indicacion {
+    display: inline-block;
+    margin: 0 auto 1rem auto;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    font-size: 0.92rem;
+    backdrop-filter: blur(6px);
+}
+
 .section-header-tag {
     font-size: clamp(1.1rem, 2vw, 1.5rem);
     text-transform: uppercase;
@@ -832,9 +847,28 @@ body.arctic-mode .nav-links a:hover {
 .banner-interactivo-title {
     font-size: 1.6rem;
     font-weight: 800;
-    margin-bottom: 2.5rem;
+    margin-bottom: 1rem;
     color: #ffffff;
     text-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
+}
+
+.paquete-instruccion-sabores {
+    display: block;
+    width: min(100%, 560px);
+    margin: 1rem auto 0 auto;
+    text-align: center;
+    color: #000000;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    opacity: 0.95;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.16);
+    padding: 0.4rem 0.75rem;
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(0, 240, 255, 0.08);
+    backdrop-filter: blur(4px);
 }
 
 .paquete-horizontal-wrapper {
@@ -1487,6 +1521,68 @@ footer {
     color: #ffffff; 
     font-size: 0.88rem; 
     margin-bottom: 8px; 
+    line-height: 1.5;
+}
+
+.footer-acciones-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+}
+
+.footer-action-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.18);
+    border-radius: 14px;
+    padding: 0.85rem;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.footer-action-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--color-cian);
+    margin-bottom: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.footer-links-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+}
+
+.footer-pill-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(0, 240, 255, 0.12);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.footer-pill-link:hover {
+    transform: translateY(-1px);
+    background: rgba(0, 240, 255, 0.2);
+}
+
+.footer-pill-link--whatsapp {
+    background: rgba(37, 211, 102, 0.16);
+    border-color: rgba(37, 211, 102, 0.28);
+}
+
+.footer-pill-link--whatsapp:hover {
+    background: rgba(37, 211, 102, 0.24);
 }
 
 /* Caja de mapa reducida y más sutil */
@@ -1567,6 +1663,30 @@ footer {
     max-width: 320px;
 }
 
+@media (max-width: 900px) {
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-col:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-acciones-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .paquete-instruccion-sabores {
+        font-size: 0.9rem;
+        padding: 0 0.25rem;
+    }
+}
 
 /* ==========================================================================
    DIAMANTES DE ESQUINA — 4 cristales de hielo fijos
@@ -1793,6 +1913,80 @@ footer {
 
     .nav-links a:hover {
         background: rgba(0, 240, 255, 0.08);
+    }
+}
+
+#selector-tipo-pedido {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.selector-tipo-pedido-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(1, 6, 15, 0.72);
+    backdrop-filter: blur(8px);
+}
+
+.selector-tipo-pedido-modal {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 460px);
+    padding: 1.35rem;
+    border-radius: 20px;
+    background: rgba(5, 12, 24, 0.93);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    text-align: center;
+}
+
+.selector-tipo-pedido-title {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+}
+
+.selector-tipo-pedido-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.selector-tipo-pedido-btn {
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 0.8rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.selector-tipo-pedido-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(0, 240, 255, 0.4);
+    background: rgba(0, 240, 255, 0.14);
+}
+
+.selector-tipo-pedido-btn--distribuidor {
+    border-color: rgba(255, 0, 127, 0.25);
+}
+
+.selector-tipo-pedido-btn--distribuidor:hover {
+    border-color: rgba(255, 0, 127, 0.42);
+    background: rgba(255, 0, 127, 0.14);
+}
+
+@media (max-width: 640px) {
+    .selector-tipo-pedido-buttons {
+        grid-template-columns: 1fr;
     }
 }
 

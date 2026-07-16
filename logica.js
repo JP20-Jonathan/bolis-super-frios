@@ -156,7 +156,33 @@ function actualizarContadorHeader() {
 }
 
 function irAlCheckout() {
-    window.location.href = "formularioClientes/checkoutCliente.html";
+    if (document.getElementById('selector-tipo-pedido')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'selector-tipo-pedido';
+    overlay.innerHTML = `
+        <div class="selector-tipo-pedido-backdrop"></div>
+        <div class="selector-tipo-pedido-modal">
+            <div class="selector-tipo-pedido-title">¿Deseas realizar un pedido de:</div>
+            <div class="selector-tipo-pedido-buttons">
+                <button type="button" class="selector-tipo-pedido-btn selector-tipo-pedido-btn--cliente" onclick="redirigirCheckout('cliente')">Cliente</button>
+                <button type="button" class="selector-tipo-pedido-btn selector-tipo-pedido-btn--distribuidor" onclick="redirigirCheckout('distribuidor')">Distribuidor</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+}
+
+function redirigirCheckout(tipo) {
+    const modal = document.getElementById('selector-tipo-pedido');
+    if (modal) modal.remove();
+
+    if (tipo === 'cliente') {
+        window.location.href = 'formularioClientes/checkoutCliente.html';
+    } else if (tipo === 'distribuidor') {
+        window.location.href = 'formularioDistribuidores/checkoutDistribuidor.html';
+    }
 }
 
 // ==========================================================================

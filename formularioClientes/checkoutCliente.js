@@ -7,7 +7,82 @@ const COSTO_DOMICILIO   = 0; // Cámbialo cuando quieras cobrar domicilio fijo
 
 document.addEventListener('DOMContentLoaded', () => {
     renderizarResumenPedido();
+    inicializarValidacionesCliente();
 });
+
+function inicializarValidacionesCliente() {
+    const nombreInput = document.getElementById('nombreCliente');
+    const celularInput = document.getElementById('celularCliente');
+    const notasInput = document.getElementById('notasCliente');
+
+    if (!nombreInput || !celularInput || !notasInput) return;
+
+    nombreInput.addEventListener('input', () => {
+        nombreInput.value = nombreInput.value.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ\s]/g, '');
+        if (nombreInput.value.trim() === '') {
+            nombreInput.setCustomValidity('');
+            return;
+        }
+        nombreInput.setCustomValidity(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/.test(nombreInput.value) ? '' : 'El nombre solo puede contener letras y espacios.');
+    });
+
+    celularInput.addEventListener('input', () => {
+        celularInput.value = celularInput.value.replace(/\D/g, '').slice(0, 10);
+        if (celularInput.value.trim() === '') {
+            celularInput.setCustomValidity('');
+            return;
+        }
+        celularInput.setCustomValidity(celularInput.value.length === 10 ? '' : 'El número de celular debe tener exactamente 10 dígitos.');
+    });
+
+    notasInput.addEventListener('input', () => {
+        notasInput.value = notasInput.value.slice(0, 250);
+        notasInput.setAttribute('maxlength', '250');
+        notasInput.setCustomValidity(notasInput.value.length > 250 ? 'Máximo 250 caracteres.' : '');
+    });
+
+    notasInput.setAttribute('maxlength', '250');
+}
+
+function validarDatosCliente() {
+    const nombreInput = document.getElementById('nombreCliente');
+    const celularInput = document.getElementById('celularCliente');
+    const notasInput = document.getElementById('notasCliente');
+    const form = document.getElementById('clientOrderForm');
+
+    if (!form) return false;
+
+    if (nombreInput) {
+        const valor = nombreInput.value.trim();
+        if (valor === '') {
+            nombreInput.setCustomValidity('El nombre es obligatorio.');
+        } else if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/.test(valor)) {
+            nombreInput.setCustomValidity('El nombre solo puede contener letras y espacios.');
+        } else {
+            nombreInput.setCustomValidity('');
+        }
+    }
+
+    if (celularInput) {
+        const valor = celularInput.value.replace(/\D/g, '');
+        celularInput.value = valor.slice(0, 10);
+        if (valor === '') {
+            celularInput.setCustomValidity('El número de celular es obligatorio.');
+        } else if (valor.length !== 10) {
+            celularInput.setCustomValidity('El número de celular debe tener exactamente 10 dígitos.');
+        } else {
+            celularInput.setCustomValidity('');
+        }
+    }
+
+    if (notasInput) {
+        notasInput.value = notasInput.value.slice(0, 250);
+        notasInput.setAttribute('maxlength', '250');
+        notasInput.setCustomValidity(notasInput.value.length > 250 ? 'Máximo 250 caracteres.' : '');
+    }
+
+    return form.checkValidity();
+}
 
 function guardarCarrito() {
     localStorage.setItem('carritoBolis', JSON.stringify(carrito));
@@ -141,6 +216,11 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
     event.preventDefault();
     if (procesandoPedido) return;
 
+    if (!validarDatosCliente()) {
+        event.target.reportValidity();
+        return;
+    }
+
     if (Object.keys(carrito).length === 0) {
         mostrarAvisoMinimo('Tu carrito está vacío. Regresa al catálogo para añadir Bolis.');
         return;
@@ -208,7 +288,8 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
 function enviarPorWhatsAppManual() {
     const form = document.getElementById('clientOrderForm');
 
-    if (!form.reportValidity()) {
+    if (!validarDatosCliente()) {
+        form.reportValidity();
         return;
     }
 
