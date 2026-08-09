@@ -4,6 +4,10 @@ let procesandoPedido = false;
 const PRECIO_POR_DOCENA = 24000;
 const COSTO_DOMICILIO   = 0;
 
+// URL del backend de pedidos. En local apunta a tu propia máquina; cuando el
+// backend quede desplegado (Render), este es el único valor que hay que cambiar.
+const API_BASE_URL = 'https://bolis-backend.onrender.com';
+
 document.addEventListener('DOMContentLoaded', () => {
     renderizarResumenDistribuidor();
     inicializarValidacionesDistribuidor();
@@ -203,8 +207,14 @@ function generarNumeroTicket() {
 
     return `N${String(contador).padStart(2, '0')} ${dia}${mes}${anio}`;
 }
-const EMAILJS_SERVICE_ID  = 'service_gm8ascn';
-const EMAILJS_TEMPLATE_ID = 'template_051es9t';
+// Formatea el ticket que da el backend igual que antes: "N01 ddmmaa".
+function formatearTicket(numeroTicket) {
+    const hoy = new Date();
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const anio = String(hoy.getFullYear()).slice(-2);
+    return `N${String(numeroTicket).padStart(2, '0')} ${dia}${mes}${anio}`;
+}
 
 // Manejo del envío del formulario de pedido mayorista
 
@@ -230,46 +240,51 @@ document.getElementById('distributorForm').addEventListener('submit', async func
     if (btnEnviar) { btnEnviar.disabled = true; btnEnviar.style.opacity = '0.6'; btnEnviar.textContent = 'Radicando...'; }
     if (btnWhatsapp) btnWhatsapp.disabled = true;
 
-    const ticket = generarNumeroTicket();
+    const direccion = document.getElementById('direccionNegocio').value;
+    const barrio = document.getElementById('barrioNegocio').value;
+    const municipio = document.getElementById('municipioNegocio').value;
+    const nombreNegocio = document.getElementById('nombreNegocio').value;
+    const nitCc = document.getElementById('identificacionComercial').value;
+    const comentarios = document.getElementById('comentariosDistribuidor').value || 'Ninguno';
 
-    let listaProductosTexto = '';
-    Object.values(carrito).forEach(item => {
-        listaProductosTexto += `- ${item.nombre} (Cantidad: ${item.cantidad}) - $${(item.cantidad * PRECIO_POR_DOCENA).toLocaleString('es-CO')}\n`;
-    });
-
-    const total = calcularTotalAPagar();
-
-    const templateParams = {
-        ticket: ticket,
-        canal: 'Distribuidor / Mayorista',
+    const pedidoPayload = {
         nombre: document.getElementById('nombreContacto').value,
-        celular: document.getElementById('celularDistribuidor').value,
-        direccion: document.getElementById('direccionNegocio').value,
-        barrio: document.getElementById('barrioNegocio').value,
-        municipio: document.getElementById('municipioNegocio').value,
-        metodo_pago: document.getElementById('metodoPago').value,
-        detalle_pedido: listaProductosTexto,
-        subtotal: `$${(total - COSTO_DOMICILIO).toLocaleString('es-CO')}`,
-        domicilio: `$${COSTO_DOMICILIO.toLocaleString('es-CO')}`,
-        total: `$${total.toLocaleString('es-CO')}`,
-        notas: `Negocio: ${document.getElementById('nombreNegocio').value} | NIT/CC: ${document.getElementById('identificacionComercial').value} | Detalles: ${document.getElementById('comentariosDistribuidor').value || 'Ninguno'}`
+        telefono: document.getElementById('celularDistribuidor').value,
+        correo: document.getElementById('correoDistribuidor').value || null,
+        direccion: `${direccion}, ${barrio} (${municipio}) — Pago: ${document.getElementById('metodoPago').value}`,
+        tipo: 'distribuidor',
+        canal: 'formulario',
+        costo_envio: COSTO_DOMICILIO,
+        notas: `Negocio: ${nombreNegocio} | NIT/CC: ${nitCc} | Detalles: ${comentarios}`,
+        items: Object.values(carrito).map(item => ({
+            sabor: 'Tira combo 5 sabores (docena)',
+            cantidad: item.cantidad,
+            precio_unitario: item.precioDocena,
+        })),
     };
 
     try {
-        const response = await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+        const response = await fetch(`${API_BASE_URL}/api/pedidos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(pedidoPayload),
+        });
 
-        if (response.status === 200) {
+        if (response.ok) {
+            const pedido = await response.json();
             localStorage.removeItem('carritoBolis');
-            mostrarConfirmacionFinal(ticket);
+            mostrarConfirmacionFinal(formatearTicket(pedido.numero_ticket));
         } else {
-            mostrarAvisoMinimo("Hubo un problema al enviar. Por favor intenta por WhatsApp.");
+            const detalle = await response.json().catch(() => ({}));
+            console.error('Error del backend:', detalle);
+            mostrarAvisoInfo("Hubo un problema al enviar. Por favor intenta por WhatsApp.", 'Error al enviar', '⚠️');
             procesandoPedido = false;
             if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Radicar Orden Mayorista 🏢'; }
             if (btnWhatsapp) btnWhatsapp.disabled = false;
         }
     } catch (error) {
-        console.error("Error EmailJS:", error);
-        mostrarAvisoMinimo("Error de red. Usa el botón de WhatsApp para continuar.");
+        console.error('Error de red hacia el backend:', error);
+        mostrarAvisoInfo("Error de red. Usa el botón de WhatsApp para continuar.", 'Error de red', '⚠️');
         procesandoPedido = false;
         if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Radicar Orden Mayorista 🏢'; }
         if (btnWhatsapp) btnWhatsapp.disabled = false;
@@ -301,6 +316,7 @@ function enviarDistribuidorWhatsApp() {
     const negocio   = document.getElementById('nombreNegocio').value;
     const nitCc     = document.getElementById('identificacionComercial').value;
     const telefono  = document.getElementById('celularDistribuidor').value;
+    const correo    = document.getElementById('correoDistribuidor').value;
     const direccion = document.getElementById('direccionNegocio').value;
     const barrio    = document.getElementById('barrioNegocio').value;
     const municipio = document.getElementById('municipioNegocio').value;
@@ -315,17 +331,17 @@ function enviarDistribuidorWhatsApp() {
     const ticket = generarNumeroTicket(); // seguimos generándolo: mantiene el contador sincronizado
 
     const mensajeDistribuidor =
-        `Hola Bolis, quiero ser distribuidor 🏢❄️\n\n` +
-        `🏢 *AL POR MAYOR - ORDEN DE REPOSICIÓN* 🏢\n\n` +
-        `🎫 *Ticket:* ${ticket}\n` +
-        `🏪 *Establecimiento:* ${negocio}\n` +
-        `👤 *Encargado:* ${contacto}\n` +
-        `🆔 *NIT/CC:* ${nitCc}\n` +
-        `📞 *Teléfono:* ${telefono}\n` +
-        `📍 *Dirección local:* ${direccion}, ${barrio} (${municipio})\n\n` +
-        `📦 *CANTIDADES SOLICITADAS:*\n${listaProductosTexto}\n` +
-        `💰 *Total a pagar:* $${total.toLocaleString('es-CO')}\n` +
-        `🚛 *Detalles Adicionales:* ${comentarios}`;
+        `Hola Bolis, quiero realizar un pedido de distribuidor 🏢❄️\n\n` +
+        `🎫 Ticket: ${ticket}\n` +
+        `🏪 Establecimiento: ${negocio}\n` +
+        `👤 Encargado: ${contacto}\n` +
+        `🆔 NIT/CC: ${nitCc}\n` +
+        `📞 Teléfono: ${telefono}\n` +
+        `📩 Correo: ${correo}\n` +
+        `📍 Dirección local: ${direccion}, ${barrio} (${municipio})\n\n` +
+        `📦 CANTIDADES SOLICITADAS:\n${listaProductosTexto}\n` +
+        `💰 Total a pagar: $${total.toLocaleString('es-CO')}\n` +
+        `🚛 Detalles Adicionales: ${comentarios}`;
 
     const urlFinal = `https://api.whatsapp.com/send?phone=573193833335&text=${encodeURIComponent(mensajeDistribuidor)}`;
 

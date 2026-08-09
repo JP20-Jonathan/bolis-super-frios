@@ -5,6 +5,10 @@ let procesandoPedido = false;
 const PRECIO_POR_DOCENA = 24000;
 const COSTO_DOMICILIO   = 0; // Cámbialo cuando quieras cobrar domicilio fijo
 
+// URL del backend de pedidos. En local apunta a tu propia máquina; cuando el
+// backend quede desplegado (Render), este es el único valor que hay que cambiar.
+const API_BASE_URL = 'https://bolis-backend.onrender.com';
+
 document.addEventListener('DOMContentLoaded', () => {
     renderizarResumenPedido();
     inicializarValidacionesCliente();
@@ -208,8 +212,14 @@ function generarNumeroTicket() {
     return `N${String(contador).padStart(2, '0')} ${dia}${mes}${anio}`;
 }
 
-const EMAILJS_SERVICE_ID  = 'service_gm8ascn';
-const EMAILJS_TEMPLATE_ID = 'template_051es9t';
+// Formatea el ticket que da el backend igual que antes: "N01 ddmmaa".
+function formatearTicket(numeroTicket) {
+    const hoy = new Date();
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const anio = String(hoy.getFullYear()).slice(-2);
+    return `N${String(numeroTicket).padStart(2, '0')} ${dia}${mes}${anio}`;
+}
 
 // Manejo del envío del formulario de pedido cliente
 document.getElementById('clientOrderForm').addEventListener('submit', async function(event) {
@@ -238,46 +248,48 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
     }
     if (btnWhatsapp) btnWhatsapp.disabled = true;
 
-    const ticket = generarNumeroTicket();
+    const direccion = document.getElementById('direccionCliente').value;
+    const barrio = document.getElementById('barrioCliente').value;
+    const municipio = document.getElementById('municipioCliente').value;
 
-    let listaProductosTexto = '';
-    Object.values(carrito).forEach(item => {
-        listaProductosTexto += `• ${item.nombre} (x${item.cantidad}) - $${(item.cantidad * PRECIO_POR_DOCENA).toLocaleString('es-CO')}\n`;
-    });
-
-    const total = calcularTotalAPagar();
-
-    const templateParams = {
-        ticket: ticket,
-        canal: 'Cliente',
+    const pedidoPayload = {
         nombre: document.getElementById('nombreCliente').value,
-        celular: document.getElementById('celularCliente').value,
-        direccion: document.getElementById('direccionCliente').value,
-        barrio: document.getElementById('barrioCliente').value,
-        municipio: document.getElementById('municipioCliente').value,
-        metodo_pago: document.getElementById('metodoPago').value,
-        detalle_pedido: listaProductosTexto,
-        subtotal: `$${(total - COSTO_DOMICILIO).toLocaleString('es-CO')}`,
-        domicilio: `$${COSTO_DOMICILIO.toLocaleString('es-CO')}`,
-        total: `$${total.toLocaleString('es-CO')}`,
-        notas: document.getElementById('notasCliente').value || 'Ninguna'
+        telefono: document.getElementById('celularCliente').value,
+        correo: document.getElementById('correoCliente').value || null,
+        direccion: `${direccion}, ${barrio} (${municipio}) — Pago: ${document.getElementById('metodoPago').value}`,
+        tipo: 'cliente',
+        canal: 'formulario',
+        costo_envio: COSTO_DOMICILIO,
+        notas: document.getElementById('notasCliente').value || null,
+        items: Object.values(carrito).map(item => ({
+            sabor: 'Tira combo 5 sabores (docena)',
+            cantidad: item.cantidad,
+            precio_unitario: item.precioDocena,
+        })),
     };
 
     try {
-        const response = await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+        const response = await fetch(`${API_BASE_URL}/api/pedidos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(pedidoPayload),
+        });
 
-        if (response.status === 200) {
+        if (response.ok) {
+            const pedido = await response.json();
             localStorage.removeItem('carritoBolis');
-            mostrarConfirmacionFinal(ticket);
+            mostrarConfirmacionFinal(formatearTicket(pedido.numero_ticket));
         } else {
-            mostrarAvisoMinimo('Hubo un problema al procesar tu pedido. Intenta de nuevo o usa WhatsApp.');
+            const detalle = await response.json().catch(() => ({}));
+            console.error('Error del backend:', detalle);
+            mostrarAvisoInfo('Hubo un problema al procesar tu pedido. Intenta de nuevo o usa WhatsApp.', 'Error al enviar', '⚠️');
             procesandoPedido = false;
             if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Enviar Pedido'; }
             if (btnWhatsapp) btnWhatsapp.disabled = false;
         }
     } catch (error) {
-        console.error("Error EmailJS:", error);
-        mostrarAvisoMinimo('Ocurrió un error de red. Intenta realizar el pedido por WhatsApp.');
+        console.error('Error de red hacia el backend:', error);
+        mostrarAvisoInfo('Ocurrió un error de red. Intenta realizar el pedido por WhatsApp.', 'Error de red', '⚠️');
         procesandoPedido = false;
         if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Enviar Pedido'; }
         if (btnWhatsapp) btnWhatsapp.disabled = false;
@@ -307,6 +319,7 @@ function enviarPorWhatsAppManual() {
 
     const nombre = document.getElementById('nombreCliente').value;
     const celular = document.getElementById('celularCliente').value;
+    const correo = document.getElementById('correoCliente').value || null;
     const direccion = document.getElementById('direccionCliente').value;
     const barrio = document.getElementById('barrioCliente').value;
     const municipio = document.getElementById('municipioCliente').value;
@@ -322,15 +335,16 @@ function enviarPorWhatsAppManual() {
     const ticket = generarNumeroTicket();
 
     const mensaje =
-        `❄️ ¡Hola Bolis! Quiero realizar un pedido con los siguientes datos: ❄️\n\n` +
-        `🎫 *Ticket de pedido:* ${ticket}\n` +
-        `👤 *Cliente:* ${nombre}\n` +
-        `📞 *Celular:* ${celular}\n` +
-        `📍 *Dirección:* ${direccion}, ${barrio} (${municipio})\n` +
-        `💳 *Método de pago:* ${metodoPago}\n\n` +
-        `📦 *DETALLE DEL PEDIDO:*\n${listaProductosTexto}\n` +
-        `💰 *Total a pagar:* $${total.toLocaleString('es-CO')}\n\n` +
-        `📝 *Detalles de la entrega:* ${notas}`;
+        `¡Hola Bolis! Quiero realizar un pedido con los siguientes datos: ❄️\n\n` +
+        `🎫 Ticket de pedido: ${ticket}\n` +
+        `👤 Cliente: ${nombre}\n` +
+        `📞 Celular: ${celular}\n` +
+        `📩 Correo Electrónico: ${correo}\n` +
+        `📍 Dirección: ${direccion}, ${barrio} (${municipio})\n` +
+        `💳 Método de pago: ${metodoPago}\n\n` +
+        `📦 DETALLE DEL PEDIDO: \n${listaProductosTexto}\n` +
+        `💰 Total a pagar: $${total.toLocaleString('es-CO')}\n\n` +
+        `📝 Detalles de la entrega: ${notas}`;
 
     const urlFinal = `https://api.whatsapp.com/send?phone=573193833335&text=${encodeURIComponent(mensaje)}`;
 

@@ -5,15 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pedido de Distribuidor 🏢 | Al Por Mayor</title>
     <link rel="stylesheet" href="checkoutDistribuidor.css">
-
-    <!-- Inicialización de EmailJS para enviar correos electrónicos desde el formulario  -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script type="text/javascript">
-  (function() {
-    emailjs.init({ publicKey: "JfJdyYX8Qm_f2Yp0i" });
-  })();
-</script>
-
 </head>
 <body>
     <a href="../index.html" class="btn-volver-fijo">← Volver al Catálogo</a>
@@ -76,6 +67,11 @@
                     <label for="celularDistribuidor">Celular de Contacto</label>
                     <input type="tel" id="celularDistribuidor" name="Celular_Distribuidor" placeholder="Ej. 3001234567" required>
                 </div>
+            </div>
+
+            <div class="form-group">
+                <label for="correoDistribuidor">Correo Electrónico </label>
+                <input type="email" id="correoDistribuidor" name="Correo_Distribuidor" placeholder="Ej. contacto@negocio.com">
             </div>
 
             <div class="form-row">
