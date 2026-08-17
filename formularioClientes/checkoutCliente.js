@@ -137,7 +137,6 @@ function renderizarResumenPedido() {
                     <span class="qty-display-mini">${item.cantidad}</span>
                     <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', 1)">+</button>
                 </div>
-                <span class="item-subtotal">$${subtotalItem.toLocaleString('es-CO')}</span>
             </div>
         `;
     });

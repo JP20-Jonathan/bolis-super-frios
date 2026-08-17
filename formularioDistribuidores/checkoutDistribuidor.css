@@ -5,7 +5,7 @@
     --bg-start: #040812;
     --bg-end: #09101f;
     --text-main: #ffffff;
-    --text-muted: #000000;
+    --text-muted: #9cf8ff;
     --accent: #9cf8ff;
     --accent-gradient: linear-gradient(135deg, #00f0ff 0%, #0072ff 100%);
     --card-bg: rgba(255, 255, 255, 0.02);
@@ -85,11 +85,17 @@ body::before {
 }
 
 .header-checkout h1 {
+    font-family: 'Rubik Dirt', system-ui, sans-serif;
     font-size: 1.9rem;
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: #ffffff;
+    background: linear-gradient(180deg, #ffffff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 6px rgba(0, 240, 255, 0.35);
     margin-bottom: 0.5rem;
 }
 
@@ -163,7 +169,7 @@ label {
     font-weight: bold;
     text-transform: uppercase;
     margin-bottom: 0.5rem;
-    color: var(--text-muted);
+    color: #000000;
     letter-spacing: 0.5px;
 }
 
@@ -418,7 +424,6 @@ textarea {
 }
 .btn-qty-mini:hover { background: rgba(0, 240, 255, 0.25); border-color: var(--accent); }
 .qty-display-mini { min-width: 22px; text-align: center; font-weight: 800; }
-.item-subtotal { min-width: 80px; text-align: right; color: var(--accent); font-weight: 700; }
 
 /* ==========================================================================
    RESUMEN DE PRECIOS
