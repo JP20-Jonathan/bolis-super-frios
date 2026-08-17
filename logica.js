@@ -431,8 +431,7 @@ function spawnPerfectSnowStorm() {
 // ENMASCARAMIENTO Y CALIBRACIÓN DE HOVER INTELIGENTE
 // ==========================================================================
 // Zonas calibradas a mano en DevTools (% relativo a .paquete-horizontal-wrapper,
-// que coincide con el tamaño real de la imagen). Los sabores que no estén acá
-// siguen usando el cálculo automático de quintos iguales como respaldo.
+// que coincide con el tamaño real de la imagen).
 const CALIBRACION_SABORES = {
     banana: { top: 13, left: 10, width: 19, height: 65 },
     chicle: { top: 19, left: 29, width: 18, height: 60 },
@@ -449,38 +448,14 @@ function calibrarHoverSabores() {
     if (!img || !wrapper || zonas.length === 0) return;
 
     function ajustarZonas() {
-        // Medimos la imagen YA renderizada, no el wrapper que la contiene
-        const imgRect = img.getBoundingClientRect();
-        const wrapperRect = wrapper.getBoundingClientRect();
-
-        // Desplazamiento real de la imagen dentro de su wrapper
-        // (por si hay cualquier diferencia entre ambos)
-        const offsetX = imgRect.left - wrapperRect.left;
-        const offsetY = imgRect.top - wrapperRect.top;
-        const anchoReal = imgRect.width;
-        const altoReal = imgRect.height;
-
-        // Estos dos valores sí puedes tocarlos con confianza:
-        // controlan cuánto "aire" vertical dejan las zonas de hover
-        const margenVerticalPct = 0.08; // 8% arriba y abajo
-        const alturaActivaPct = 0.84;   // 84% de alto activo
-
-        zonas.forEach((zona, i) => {
+        zonas.forEach((zona) => {
             const calibrada = CALIBRACION_SABORES[zona.dataset.sabor];
+            if (!calibrada) return;
 
-            if (calibrada) {
-                zona.style.top    = `${calibrada.top}%`;
-                zona.style.left   = `${calibrada.left}%`;
-                zona.style.width  = `${calibrada.width}%`;
-                zona.style.height = `${calibrada.height}%`;
-                return;
-            }
-
-            const anchoZona = anchoReal / 5;
-            zona.style.left   = `${offsetX + (anchoZona * i)}px`;
-            zona.style.width  = `${anchoZona}px`;
-            zona.style.top    = `${offsetY + altoReal * margenVerticalPct}px`;
-            zona.style.height = `${altoReal * alturaActivaPct}px`;
+            zona.style.top    = `${calibrada.top}%`;
+            zona.style.left   = `${calibrada.left}%`;
+            zona.style.width  = `${calibrada.width}%`;
+            zona.style.height = `${calibrada.height}%`;
         });
     }
 
