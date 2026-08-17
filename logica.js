@@ -430,6 +430,17 @@ function spawnPerfectSnowStorm() {
 // ==========================================================================
 // ENMASCARAMIENTO Y CALIBRACIÓN DE HOVER INTELIGENTE
 // ==========================================================================
+// Zonas calibradas a mano en DevTools (% relativo a .paquete-horizontal-wrapper,
+// que coincide con el tamaño real de la imagen). Los sabores que no estén acá
+// siguen usando el cálculo automático de quintos iguales como respaldo.
+const CALIBRACION_SABORES = {
+    banana: { top: 13, left: 10, width: 19, height: 65 },
+    chicle: { top: 19, left: 29, width: 18, height: 60 },
+    coco:   { top: 22, left: 47, width: 15, height: 60},
+    mantecado: {top: 24, left: 62, width: 16, height: 59},
+    champagne: {top: 26, left: 78, width: 15, height: 59}
+};
+
 function calibrarHoverSabores() {
     const img = document.querySelector('.paquete-horizontal-img');
     const wrapper = document.querySelector('.paquete-horizontal-wrapper');
@@ -455,6 +466,16 @@ function calibrarHoverSabores() {
         const alturaActivaPct = 0.84;   // 84% de alto activo
 
         zonas.forEach((zona, i) => {
+            const calibrada = CALIBRACION_SABORES[zona.dataset.sabor];
+
+            if (calibrada) {
+                zona.style.top    = `${calibrada.top}%`;
+                zona.style.left   = `${calibrada.left}%`;
+                zona.style.width  = `${calibrada.width}%`;
+                zona.style.height = `${calibrada.height}%`;
+                return;
+            }
+
             const anchoZona = anchoReal / 5;
             zona.style.left   = `${offsetX + (anchoZona * i)}px`;
             zona.style.width  = `${anchoZona}px`;
