@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finalizar Pedido (Cliente) ❄️ | Bolis Súper Fríos</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="checkoutCliente.css">
 </head>
 <body>
@@ -50,27 +54,27 @@
 
             <div class="form-group">
                 <label for="nombreCliente">Nombre Completo</label>
-                <input type="text" id="nombreCliente" name="Nombre_Cliente" placeholder="Ej. Camilo Fuentes" required>
+                <input type="text" id="nombreCliente" name="Nombre_Cliente" required>
             </div>
 
             <div class="form-group">
                 <label for="celularCliente">Número de Celular</label>
-                <input type="tel" id="celularCliente" name="Celular_Cliente" placeholder="Ej. 3001234567" required>
+                <input type="tel" id="celularCliente" name="Celular_Cliente" required>
             </div>
 
             <div class="form-group">
                 <label for="correoCliente">Correo Electrónico </label>
-                <input type="email" id="correoCliente" name="Correo_Cliente" placeholder="Ej. camilo@correo.com">
+                <input type="email" id="correoCliente" name="Correo_Cliente">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label for="direccionCliente">Dirección de Entrega</label>
-                    <input type="text" id="direccionCliente" name="Direccion_Entrega" placeholder="Calle, Carrera, Apto, Casa" required>
+                    <input type="text" id="direccionCliente" name="Direccion_Entrega" required>
                 </div>
                 <div class="form-group">
                     <label for="barrioCliente">Barrio</label>
-                    <input type="text" id="barrioCliente" name="Barrio" placeholder="Ej. Ditaires" required>
+                    <input type="text" id="barrioCliente" name="Barrio" required>
                 </div>
             </div>
 
@@ -105,8 +109,8 @@
             </div>
 
             <div class="form-group">
-                <label for="notasCliente">Notas Especiales (Opcional)</label>
-                <textarea id="notasCliente" name="Notas_Especiales" placeholder="Ej. Tocar el timbre del portón blanco, llevar cambio de $50.000..."></textarea>
+                <label for="notasCliente">Detalles de la entrega (Opcional)</label>
+                <textarea id="notasCliente" name="Notas_Especiales" placeholder="Puntos de referencia, indicaciones especiales..."></textarea>
             </div>
 
             <button type="submit" class="btn-submit-order">Enviar Pedido</button>

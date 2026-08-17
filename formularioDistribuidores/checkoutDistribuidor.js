@@ -134,7 +134,6 @@ function renderizarResumenDistribuidor() {
                     <span class="qty-display-mini">${item.cantidad}</span>
                     <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', 1)">+</button>
                 </div>
-                <span class="item-subtotal">$${subtotalItem.toLocaleString('es-CO')}</span>
             </div>
         `;
     });
@@ -244,7 +243,6 @@ document.getElementById('distributorForm').addEventListener('submit', async func
     const barrio = document.getElementById('barrioNegocio').value;
     const municipio = document.getElementById('municipioNegocio').value;
     const nombreNegocio = document.getElementById('nombreNegocio').value;
-    const nitCc = document.getElementById('identificacionComercial').value;
     const comentarios = document.getElementById('comentariosDistribuidor').value || 'Ninguno';
 
     const pedidoPayload = {
@@ -256,7 +254,7 @@ document.getElementById('distributorForm').addEventListener('submit', async func
         tipo: 'distribuidor',
         canal: 'formulario',
         costo_envio: COSTO_DOMICILIO,
-        notas: `Negocio: ${nombreNegocio} | NIT/CC: ${nitCc} | Detalles: ${comentarios}`,
+        notas: `Negocio: ${nombreNegocio} | Detalles: ${comentarios}`,
         items: Object.values(carrito).map(item => ({
             sabor: 'Tira combo 5 sabores (docena)',
             cantidad: item.cantidad,
@@ -315,7 +313,6 @@ function enviarDistribuidorWhatsApp() {
 
     const contacto  = document.getElementById('nombreContacto').value;
     const negocio   = document.getElementById('nombreNegocio').value;
-    const nitCc     = document.getElementById('identificacionComercial').value;
     const telefono  = document.getElementById('celularDistribuidor').value;
     const correo    = document.getElementById('correoDistribuidor').value;
     const direccion = document.getElementById('direccionNegocio').value;
@@ -336,7 +333,6 @@ function enviarDistribuidorWhatsApp() {
         `🎫 Ticket: ${ticket}\n` +
         `🏪 Establecimiento: ${negocio}\n` +
         `👤 Encargado: ${contacto}\n` +
-        `🆔 NIT/CC: ${nitCc}\n` +
         `📞 Teléfono: ${telefono}\n` +
         `📩 Correo: ${correo}\n` +
         `📍 Dirección local: ${direccion}, ${barrio} (${municipio})\n\n` +

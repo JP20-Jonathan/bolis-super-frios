@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pedido de Distribuidor 🏢 | Al Por Mayor</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="checkoutDistribuidor.css">
 </head>
 <body>
@@ -50,38 +54,32 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="nombreContacto">Nombre Completo</label>
-                    <input type="text" id="nombreContacto" name="Nombre_Contacto" placeholder="Ej. PedroPérez" required>
+                    <input type="text" id="nombreContacto" name="Nombre_Contacto" required>
                 </div>
                 <div class="form-group">
                     <label for="nombreNegocio">Nombre del Establecimiento</label>
-                    <input type="text" id="nombreNegocio" name="Nombre_Negocio" placeholder="Ej. Tienda El Enfriador" required>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="identificacionComercial">NIT / Cédula</label>
-                    <input type="text" id="identificacionComercial" name="NIT_CC" placeholder="Ej. 900123456-7" required>
-                </div>
-                <div class="form-group">
-                    <label for="celularDistribuidor">Celular de Contacto</label>
-                    <input type="tel" id="celularDistribuidor" name="Celular_Distribuidor" placeholder="Ej. 3001234567" required>
+                    <input type="text" id="nombreNegocio" name="Nombre_Negocio" required>
                 </div>
             </div>
 
             <div class="form-group">
+                <label for="celularDistribuidor">Celular de Contacto</label>
+                <input type="tel" id="celularDistribuidor" name="Celular_Distribuidor" required>
+            </div>
+
+            <div class="form-group">
                 <label for="correoDistribuidor">Correo Electrónico </label>
-                <input type="email" id="correoDistribuidor" name="Correo_Distribuidor" placeholder="Ej. contacto@negocio.com">
+                <input type="email" id="correoDistribuidor" name="Correo_Distribuidor">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label for="direccionNegocio">Dirección del Punto de entrega</label>
-                    <input type="text" id="direccionNegocio" name="Direccion_Negocio" placeholder="Ubicación exacta del local" required>
+                    <input type="text" id="direccionNegocio" name="Direccion_Negocio" required>
                 </div>
                 <div class="form-group">
                     <label for="barrioNegocio">Barrio</label>
-                    <input type="text" id="barrioNegocio" name="Barrio" placeholder="Ej. Laureles, Los Colores" required>
+                    <input type="text" id="barrioNegocio" name="Barrio" required>
                 </div>
             </div>
 
@@ -116,8 +114,8 @@
             </div>
 
             <div class="form-group">
-                <label for="comentariosDistribuidor">Detalles adicionales de entrega</label>
-                <textarea id="comentariosDistribuidor" name="Horario_Recepcion" placeholder="Ej. Puntos de referencia, indicaciones especiales..."></textarea>
+                <label for="comentariosDistribuidor">Detalles de la entrega (opcional)</label>
+                <textarea id="comentariosDistribuidor" name="Horario_Recepcion" placeholder="Puntos de referencia, indicaciones especiales..."></textarea>
             </div>
 
             <button type="submit" class="btn-submit-order">Radicar Orden Mayorista 🏢</button>
