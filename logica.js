@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     calibrarHoverSabores();         // Sincroniza las zonas reactivas de la imagen
     inicializarChuzosInteractivos(); // Añade físicas de gravedad a los chuzos al hover
     inicializarMenuHamburguesa();   // Activa el menú móvil
-    inicializarTiltLogoBolis();     // Mueve el título BOLIS al pasar el mouse encima
 });
 
 // ==========================================================================
@@ -469,44 +468,6 @@ function calibrarHoverSabores() {
 
     window.addEventListener('resize', ajustarZonas);
     window.addEventListener('load', ajustarZonas); // por fuentes/otros recursos tardíos
-}
-
-// ==========================================================================
-// TILT INTERACTIVO DEL LOGO "BOLIS" CON EL MOUSE
-// ==========================================================================
-function inicializarTiltLogoBolis() {
-    const logo = document.querySelector('.logo-bolis-container');
-    if (!logo) return;
-
-    const PULL_MAX_PX = 8;
-    const SUAVIZADO = 0.06;
-    const DERIVA_AMPLITUD = 4;
-    const DERIVA_VELOCIDAD = 0.0006;
-
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-
-    window.addEventListener('mousemove', (event) => {
-        const offsetX = event.clientX / window.innerWidth - 0.5;
-        const offsetY = event.clientY / window.innerHeight - 0.5;
-        targetX = offsetX * PULL_MAX_PX * 2;
-        targetY = offsetY * PULL_MAX_PX * 2;
-    });
-
-    function animar(timestamp) {
-        currentX += (targetX - currentX) * SUAVIZADO;
-        currentY += (targetY - currentY) * SUAVIZADO;
-
-        const derivaX = Math.sin(timestamp * DERIVA_VELOCIDAD) * DERIVA_AMPLITUD;
-        const derivaY = Math.cos(timestamp * DERIVA_VELOCIDAD * 0.8) * (DERIVA_AMPLITUD * 0.6);
-
-        logo.style.transform = `translate(${(currentX + derivaX).toFixed(2)}px, ${(currentY + derivaY).toFixed(2)}px)`;
-        requestAnimationFrame(animar);
-    }
-
-    requestAnimationFrame(animar);
 }
 
 // ==========================================================================
