@@ -4,7 +4,6 @@
   ║                                                                        ║
   ║  Este CSS controla toda la experiencia visual del sitio de helados.   ║
   ║  - Aurora boreal animada de fondo                                      ║
-  ║  - Sistema de 5 cristales de hielo que reaccionan al scroll           ║
   ║  - 5 niveles de congelamiento progresivo (frost levels)               ║
   ║  - Efectos interactivos en botones y sabores                          ║
   ║  - Notificaciones (toasts) animadas                                   ║
@@ -14,8 +13,7 @@
   ─────────────────────────────
   1. Variables Globales (línea ~31)    - Todos los colores y gradientes
   2. Fondos Animados (línea ~82)       - Aurora y ventisca
-  3. Cristales de Hielo (línea ~117)   - Sistema de 5 chuzos
-  4. Niveles de Scroll (línea ~288)    - 5 niveles de congelamiento
+  3. Niveles de Scroll (línea ~288)    - 5 niveles de congelamiento
   5. Header (línea ~388)               - Barra navegación superior
   6. Hero (línea ~443)                 - Bienvenida con logo BOLIS
   7. Catálogo (línea ~562) 
@@ -225,242 +223,6 @@ body::before{
 
 
 /* ==========================================================================
-   SECCIÓN 3: SISTEMA DE CRISTALES DE HIELO (CHUZOS)
-   ========================================================================== 
-   
-   EXPLICACIÓN: 5 cristales que flotan en la pantalla y reaccionan al scroll.
-   
-   Qué hace cada parte:
-   - .shard = Clase base para todos los cristales
-   - .shard::before = Destello interno (efecto de luz pasando)
-   - .shard-1 a .shard-5 = 5 formas diferentes usando clip-path
-   
-   CÓMO FUNCIONA:
-   1. Cada cristal tiene una forma única (clip-path)
-   2. Tienen destellos que parpadeang (animación: destelloNaturalHielo)
-   3. Se balancean sutilmente (animación: balanceoViento)
-   4. Cuando haces scroll, cambian de opacidad y blur (frost-level-X)
-   5. Al clickear, caen (clase: .falling)
-   
-   SI QUIERES CAMBIAR:
-   ✅ Opacidad: .shard { opacity: 0.05 } → 0.15 (más visible)
-   ✅ Blur: filter: blur(4px) → blur(2px) (más definido)
-   ❌ clip-path (NO tocar - define la forma)
-   ❌ animation-delay (NO tocar - están sincronizados)
-*/
-
-
-/* ==========================================================================
-   SISTEMA DE CHUZOS DE HIELO REALISTAS E INTERACTIVOS
-   ========================================================================== */
-.ice-shards-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-}
-
-.shard {
-    position: fixed;
-    top: 0;
-    /* Gradiente con sutiles variaciones asimétricas para imitar las caras irregulares de un cristal */
-    background: linear-gradient(115deg, 
-        rgba(255, 255, 255, 0.3) 0%, 
-        rgba(165, 242, 255, 0.6) 20%, 
-        rgba(255, 255, 255, 0.85) 45%, 
-        rgba(0, 160, 240, 0.3) 75%, 
-        rgba(130, 225, 255, 0.4) 100%);
-    border-left: 1px solid rgba(255, 255, 255, 0.4);
-    pointer-events: auto;
-    cursor: pointer;
-    transform-origin: top center;
-    /* Respeta tus transiciones de cambio de nivel por scroll */
-    transition: opacity 0.5s ease, filter 0.5s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Capa interna para el efecto de destello de luz natural lento */
-.shard::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, 
-        transparent 35%, 
-        rgba(255, 255, 255, 0.55) 50%, 
-        transparent 65%);
-    background-size: 200% 200%;
-    background-position: -200% -200%;
-    pointer-events: none;
-}
-
-/* ──────────────────────────────────────────────────────────────────────────
-   SILUETAS ORGÁNICAS Y DEFORMES (Muescas, inclinaciones y grosores reales)
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* Chuzo 1: Largo, robusto y ligeramente desviado a la derecha con muescas */
-.shard-1 { 
-    width: 38px; height: 220px; left: 6%; 
-    clip-path: polygon(10% 0%, 90% 0%, 80% 20%, 85% 45%, 68% 70%, 55% 100%, 42% 78%, 28% 52%, 18% 25%); 
-}
-
-/* Chuzo 2: Delgado, corto y torcido hacia la izquierda */
-.shard-2 { 
-    width: 22px; height: 150px; left: 22%; 
-    clip-path: polygon(15% 0%, 85% 0%, 72% 25%, 58% 50%, 38% 72%, 20% 100%, 28% 68%, 35% 38%, 22% 18%); 
-}
-
-/* Chuzo 3: El más imponente, derecho pero con relieves e imperfecciones marcadas */
-.shard-3 { 
-    width: 45px; height: 270px; right: 8%; 
-    clip-path: polygon(0% 0%, 100% 0%, 78% 15%, 84% 38%, 62% 62%, 50% 100%, 45% 75%, 32% 48%, 12% 22%); 
-}
-
-/* Chuzo 4: Corto, grueso en la base y con la punta rota/desviada */
-.shard-4 { 
-    width: 34px; height: 135px; left: 68%; 
-    clip-path: polygon(5% 0%, 95% 0%, 82% 32%, 92% 65%, 68% 82%, 58% 100%, 42% 72%, 18% 38%); 
-}
-
-/* Chuzo 5: Mediano, silueta dentada zigzagueante */
-.shard-5 { 
-    width: 40px; height: 190px; right: 32%; 
-    clip-path: polygon(0% 0%, 100% 0%, 76% 22%, 82% 48%, 58% 72%, 46% 100%, 38% 82%, 48% 58%, 22% 32%); 
-}
-
-
-/* ──────────────────────────────────────────────────────────────────────────
-   DESTELLOS DESINCRONIZADOS (Tiempos lentos e independientes por chuzo)
-   ────────────────────────────────────────────────────────────────────────── */
-.shard-1::before { animation: destelloNaturalHielo 8s infinite ease-in-out; animation-delay: 0.7s; }
-.shard-2::before { animation: destelloNaturalHielo 6s infinite ease-in-out; animation-delay: 3.5s; }
-.shard-3::before { animation: destelloNaturalHielo 9.5s infinite ease-in-out; animation-delay: 1.8s; }
-.shard-4::before { animation: destelloNaturalHielo 7s infinite ease-in-out; animation-delay: 0s; }
-.shard-5::before { animation: destelloNaturalHielo 11s infinite ease-in-out; animation-delay: 4.8s; }
-
-@keyframes destelloNaturalHielo {
-    0% { background-position: -200% -200%; }
-    18%, 100% { background-position: 200% 200%; }
-}
-
-/* Sutil balanceo orgánico asíncrono generado por la ventisca */
-.shard-1 { animation: balanceoViento 6s infinite alternate ease-in-out; }
-.shard-2 { animation: balanceoViento 4.5s infinite alternate ease-in-out; animation-delay: -1.2s; }
-.shard-3 { animation: balanceoViento 7s infinite alternate ease-in-out; animation-delay: -2.8s; }
-.shard-4 { animation: balanceoViento 5s infinite alternate ease-in-out; animation-delay: -0.4s; }
-.shard-5 { animation: balanceoViento 6.5s infinite alternate ease-in-out; animation-delay: -2s; }
-
-@keyframes balanceoViento {
-    0% { transform: rotate(-0.6deg); }
-    100% { transform: rotate(0.6deg); }
-}
-
-
-/* ──────────────────────────────────────────────────────────────────────────
-   EVOLUCIÓN EN RELACIÓN AL SCROLL (Conectado con tus clases globales)
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   🔥 SECCIÓN CRÍTICA: PROGRESIÓN DE CONGELAMIENTO POR SCROLL (5 NIVELES)
-   ═══════════════════════════════════════════════════════════════════════════
-   
-   EXPLICACIÓN: Conforme el usuario scrollea hacia abajo, la pantalla se va
-   "congelando" progresivamente a través de 5 niveles.
-   
-   NIVELES:
-   - Nivel 0: Base (arriba, casi invisible)
-   - Nivel 1: Primeros cristales visibles (leve congelamiento)
-   - Nivel 2: Cristales más pronunciados (moderado)
-   - Nivel 3: Cristales sólidos (avanzado)
-   - Nivel 4: Máximo (pantalla casi congelada)
-   - Nivel 5: Ultra (cristalización total)
-   
-   CÓMO FUNCIONA:
-   JavaScript añade body.frost-level-X conforme scrolleas
-   El CSS aquí define qué ocurre con cada nivel
-   
-   LOS TIEMPOS ESTÁN SINCRONIZADOS:
-   - Nivel 1: animation-duration 8s
-   - Nivel 2: animation-duration 6s
-   - Nivel 3: animation-duration 5s
-   - Nivel 4: animation-duration 4s
-   - Nivel 5: animation-duration 3.5s
-   
-   ⚠️ SI CAMBIAS UN TIEMPO, CAMBIA TODOS
-   
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   PROGRESIÓN DE CONGELAMIENTO POR NIVELES DE SCROLL (BASE → MÁXIMO CONGELAMIENTO)
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Estado Base: Arriba del todo, apenas visible - temperatura cálida */
-.shard { 
-    opacity: 0.05; 
-    filter: blur(4px); 
-    transform: scaleY(0.75); 
-}
-
-/* Nivel 1: Primeros cristales visibles - comienza el congelamiento leve */
-body.frost-level-1 .shard { 
-    opacity: 0.2; 
-    filter: blur(2.5px); 
-    transform: scaleY(0.85); 
-    animation-duration: 8s;
-}
-
-/* Nivel 2: Cristales más pronunciados - congelamiento moderado */
-body.frost-level-2 .shard { 
-    opacity: 0.55; 
-    filter: blur(1px) drop-shadow(0 0 8px rgba(0, 240, 255, 0.5)); 
-    transform: scaleY(0.95); 
-    animation-duration: 6s;
-}
-
-/* Nivel 3: Cristales sólidos y nítidos - congelamiento avanzado */
-body.frost-level-3 .shard { 
-    opacity: 0.85; 
-    filter: blur(0px) drop-shadow(0 0 14px rgba(0, 240, 255, 0.75)) brightness(1.1); 
-    transform: scale(1.01); 
-    animation-duration: 5s;
-}
-
-/* Nivel 4: Máximo congelamiento - pantalla casi congelada */
-body.frost-level-4 .shard { 
-    opacity: 1; 
-    filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.95)) drop-shadow(0 0 8px rgba(0, 240, 255, 0.6)) brightness(1.25); 
-    transform: scale(1.03);
-    animation-duration: 4s;
-}
-
-/* Nivel 5: Ultra congelamiento - efecto de cristales múltiples superpuestos */
-body.frost-level-5 .shard {
-    opacity: 1;
-    filter: drop-shadow(0 0 20px rgba(0, 240, 255, 1)) drop-shadow(0 0 12px rgba(0, 150, 255, 0.8)) brightness(1.35);
-    transform: scale(1.05);
-    animation-duration: 3.5s;
-}
-
-
-/* ──────────────────────────────────────────────────────────────────────────
-   ANIMACIÓN INTERACTIVA DE GRAVEDAD AL HACER CLIC
-   ────────────────────────────────────────────────────────────────────────── */
-.shard.falling {
-    animation: desprendimientoChuzoRealista 0.8s cubic-bezier(0.45, 0.05, 0.85, 0.35) forwards !important;
-    pointer-events: none;
-}
-
-@keyframes desprendimientoChuzoRealista {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    12% { transform: translateY(-4px) scaleY(1.06); filter: brightness(1.3); opacity: 1; }
-    100% { transform: translateY(115vh) rotate(10deg); opacity: 0; }
-}
-
-
-
-
-
-
-
-/* ==========================================================================
    SECCIÓN 4: HEADER Y NAVEGACIÓN
    ========================================================================== 
    
@@ -492,8 +254,8 @@ body.frost-level-5 .shard {
     width: 100%;
     z-index: 1000;
     padding: 1.5rem 2rem;
-    background: rgba(4, 8, 18, 0.7);
-    backdrop-filter: blur(12px);
+    background: rgba(4, 8, 18, 0.85);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     transition: background 0.4s ease;
 }
@@ -1263,7 +1025,7 @@ body.arctic-mode .nav-links a:hover {
    4. Nivel 5 = ultra congelado
    
    SINCRONIZACIÓN CRÍTICA:
-   Los animation-duration de los cubos deben coincidir con los shards:
+   Los animation-duration de los cubos deben coincidir entre niveles:
    - Nivel 1: 8s
    - Nivel 2: 6s
    - Nivel 3: 5s
@@ -1526,9 +1288,10 @@ footer {
 
 .footer-acciones-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 0.75rem;
     align-items: start;
+    max-width: 360px;
 }
 
 .footer-action-card {
@@ -1675,10 +1438,6 @@ footer {
 
 @media (max-width: 640px) {
     .footer-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .footer-acciones-grid {
         grid-template-columns: 1fr;
     }
 
@@ -1878,7 +1637,7 @@ footer {
         width: 100%;
         gap: 0;
         background: rgba(4, 8, 18, 0.95);
-        backdrop-filter: blur(16px);
+        backdrop-filter: blur(6px);
         border: 1px solid rgba(0, 240, 255, 0.15);
         border-radius: 16px;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
@@ -1913,80 +1672,6 @@ footer {
 
     .nav-links a:hover {
         background: rgba(0, 240, 255, 0.08);
-    }
-}
-
-#selector-tipo-pedido {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.selector-tipo-pedido-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(1, 6, 15, 0.72);
-    backdrop-filter: blur(8px);
-}
-
-.selector-tipo-pedido-modal {
-    position: relative;
-    z-index: 1;
-    width: min(92vw, 460px);
-    padding: 1.35rem;
-    border-radius: 20px;
-    background: rgba(5, 12, 24, 0.93);
-    border: 1px solid rgba(0, 240, 255, 0.24);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-    text-align: center;
-}
-
-.selector-tipo-pedido-title {
-    margin-bottom: 1rem;
-    font-size: 1rem;
-    font-weight: 800;
-    color: #ffffff;
-    letter-spacing: 0.04em;
-}
-
-.selector-tipo-pedido-buttons {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-}
-
-.selector-tipo-pedido-btn {
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
-    border-radius: 999px;
-    padding: 0.8rem 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.selector-tipo-pedido-btn:hover {
-    transform: translateY(-1px);
-    border-color: rgba(0, 240, 255, 0.4);
-    background: rgba(0, 240, 255, 0.14);
-}
-
-.selector-tipo-pedido-btn--distribuidor {
-    border-color: rgba(255, 0, 127, 0.25);
-}
-
-.selector-tipo-pedido-btn--distribuidor:hover {
-    border-color: rgba(255, 0, 127, 0.42);
-    background: rgba(255, 0, 127, 0.14);
-}
-
-@media (max-width: 640px) {
-    .selector-tipo-pedido-buttons {
-        grid-template-columns: 1fr;
     }
 }
 
