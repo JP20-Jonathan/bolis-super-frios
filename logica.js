@@ -15,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarContadorHeader();     // Dibuja el estado inicial del carrito
     animarCartSiTieneProductos();   // Ejecuta feedback visual del carrito
     calibrarHoverSabores();         // Sincroniza las zonas reactivas de la imagen
-    inicializarChuzosInteractivos(); // Añade físicas de gravedad a los chuzos al hover
     inicializarMenuHamburguesa();   // Activa el menú móvil
 });
 
@@ -156,33 +155,7 @@ function actualizarContadorHeader() {
 }
 
 function irAlCheckout() {
-    if (document.getElementById('selector-tipo-pedido')) return;
-
-    const overlay = document.createElement('div');
-    overlay.id = 'selector-tipo-pedido';
-    overlay.innerHTML = `
-        <div class="selector-tipo-pedido-backdrop"></div>
-        <div class="selector-tipo-pedido-modal">
-            <div class="selector-tipo-pedido-title">¿Deseas realizar un pedido de:</div>
-            <div class="selector-tipo-pedido-buttons">
-                <button type="button" class="selector-tipo-pedido-btn selector-tipo-pedido-btn--cliente" onclick="redirigirCheckout('cliente')">Cliente</button>
-                <button type="button" class="selector-tipo-pedido-btn selector-tipo-pedido-btn--distribuidor" onclick="redirigirCheckout('distribuidor')">Distribuidor</button>
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(overlay);
-}
-
-function redirigirCheckout(tipo) {
-    const modal = document.getElementById('selector-tipo-pedido');
-    if (modal) modal.remove();
-
-    if (tipo === 'cliente') {
-        window.location.href = 'formularioClientes/checkoutCliente.html';
-    } else if (tipo === 'distribuidor') {
-        window.location.href = 'formularioDistribuidores/checkoutDistribuidor.html';
-    }
+    window.location.href = 'formularioClientes/checkoutCliente.html';
 }
 
 // ==========================================================================
@@ -202,6 +175,9 @@ function trackPreciseScroll() {
     const hero = document.querySelector('.hero-welcome-section');
     const seccionSabores = document.querySelector('.sabores-section');
     const seccionCombo = document.querySelector('.combo-pack-section');
+    const copos = document.querySelectorAll('.copo-nieve'); // antes se re-consultaba cada frame
+    let saboresRevelada = false;
+    let comboRevelado = false;
 
     const freezerLevels = [
         "img/freezer-0.webp",
@@ -318,11 +294,14 @@ function trackPreciseScroll() {
         if (hero) hero.style.transform = `translateY(${window.scrollY * 0.25}px)`;
 
         // Revelador sutil de secciones (Fade In Direccional)
-        if (seccionSabores && seccionSabores.getBoundingClientRect().top < window.innerHeight * 0.85) {
+        // Una vez revelada, ya no se vuelve a leer su layout en cada frame
+        if (!saboresRevelada && seccionSabores && seccionSabores.getBoundingClientRect().top < window.innerHeight * 0.85) {
             seccionSabores.classList.add('seccion-visible');
+            saboresRevelada = true;
         }
-        if (seccionCombo && seccionCombo.getBoundingClientRect().top < window.innerHeight * 0.85) {
+        if (!comboRevelado && seccionCombo && seccionCombo.getBoundingClientRect().top < window.innerHeight * 0.85) {
             seccionCombo.classList.add('seccion-visible');
+            comboRevelado = true;
         }
 
         // Mutación controlada de la paleta HSL nocturna
@@ -377,7 +356,7 @@ function trackPreciseScroll() {
 
         // Modificador físico de velocidad de los copos
         const factorVel = [1, 0.8, 0.6, 0.4, 0.22][nivel];
-        document.querySelectorAll('.copo-nieve').forEach(c => {
+        copos.forEach(c => {
             if (!c.dataset.durBase) c.dataset.durBase = parseFloat(c.style.animationDuration);
             c.style.animationDuration = `${c.dataset.durBase * factorVel}s`;
         });
@@ -404,7 +383,7 @@ function spawnPerfectSnowStorm() {
     const container = document.getElementById('emojiStorm');
     if (!container) return;
 
-    const TOTAL_COPOS = 22;
+    const TOTAL_COPOS = 14; // reducido de 22: menos animaciones infinitas simultáneas en equipos de gama baja
     const EMOJIS_FRIO = ['❄️'];
 
     for (let i = 0; i < TOTAL_COPOS; i++) {
@@ -468,24 +447,6 @@ function calibrarHoverSabores() {
 
     window.addEventListener('resize', ajustarZonas);
     window.addEventListener('load', ajustarZonas); // por fuentes/otros recursos tardíos
-}
-
-// ==========================================================================
-// FÍSICAS DE CAÍDA PARA LOS CHUZOS DE HIELO AL HOVER
-// ==========================================================================
-function inicializarChuzosInteractivos() {
-    const chuzos = document.querySelectorAll('.shard');
-    chuzos.forEach(chuzo => {
-        chuzo.addEventListener('mouseenter', () => {
-            if (!chuzo.classList.contains('falling')) {
-                chuzo.classList.add('falling');
-                // Regeneración automática después de caer para mantener vivo el entorno
-                setTimeout(() => {
-                    chuzo.classList.remove('falling');
-                }, 3000);
-            }
-        });
-    });
 }
 
 // ==========================================================================
