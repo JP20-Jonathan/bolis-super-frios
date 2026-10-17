@@ -92,21 +92,71 @@ function guardarCarrito() {
     localStorage.setItem('carritoBolis', JSON.stringify(carrito));
 }
 
-// MODIFICAR CANTIDAD DESDE EL CHECKOUT
-function modificarCantidadCheckout(id, delta) {
-    if (!carrito[id]) return;
-
-    carrito[id].cantidad += delta;
-
-    if (carrito[id].cantidad <= 0) {
+// FIJA LA CANTIDAD DE UN PRODUCTO EN EL CARRITO (lo crea si no existía)
+function fijarCantidadCheckout(id, nuevaCantidad) {
+    if (nuevaCantidad <= 0) {
         delete carrito[id];
     } else {
-        const tirasTotal = carrito[id].cantidad * 12;
-        carrito[id].nombre = `${tirasTotal} tiras x5 mini bolis`;
+        const tirasTotal = nuevaCantidad * 12;
+        carrito[id] = {
+            nombre: `${tirasTotal} tiras x5 mini bolis`,
+            precioDocena: PRECIO_POR_DOCENA,
+            cantidad: nuevaCantidad
+        };
     }
 
     guardarCarrito();
     renderizarResumenPedido();
+}
+
+// MODIFICAR CANTIDAD DESDE EL CHECKOUT (+/-), funciona aunque el producto
+// todavía no esté en el carrito (así se puede agregar sin volver al catálogo)
+function modificarCantidadCheckout(id, delta) {
+    const actual = carrito[id] ? carrito[id].cantidad : 0;
+    fijarCantidadCheckout(id, actual + delta);
+}
+
+// Convierte el número de cantidad en un input editable al hacer clic,
+// para escribir la cantidad directamente en vez de usar +/- repetidas veces
+function activarEdicionCantidadCheckout(id, spanEl) {
+    if (spanEl.querySelector('input')) return;
+
+    const valorActual = carrito[id] ? carrito[id].cantidad : 0;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.inputMode = 'numeric';
+    input.className = 'qty-input-edit-mini';
+    input.value = valorActual;
+
+    spanEl.textContent = '';
+    spanEl.appendChild(input);
+    input.focus();
+    input.select();
+
+    const confirmar = () => {
+        let nuevaCantidad = parseInt(input.value, 10);
+        if (isNaN(nuevaCantidad) || nuevaCantidad < 0) nuevaCantidad = valorActual;
+        fijarCantidadCheckout(id, nuevaCantidad);
+    };
+
+    input.addEventListener('blur', confirmar);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') input.blur();
+    });
+}
+
+function filaCarritoHTML(id, nombre, cantidad) {
+    return `
+        <div class="item-carrito-editable">
+            <span class="item-info-nombre">❄️ ${nombre}</span>
+            <div class="item-controles-qty">
+                <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', -1)">-</button>
+                <span class="qty-display-mini" onclick="activarEdicionCantidadCheckout('${id}', this)">${cantidad}</span>
+                <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', 1)">+</button>
+            </div>
+        </div>
+    `;
 }
 
 function renderizarResumenPedido() {
@@ -115,31 +165,24 @@ function renderizarResumenPedido() {
     container.innerHTML = '';
 
     const productosIds = Object.keys(carrito);
-
-    if (productosIds.length === 0) {
-        container.innerHTML = `<p style="color:#f5006a; text-align:center; font-size:0.9rem;">No tienes productos cargados en el carrito.</p>`;
-        cajaPrecios.style.display = 'none';
-        return;
-    }
-
     let subtotal = 0;
 
     productosIds.forEach(id => {
         const item = carrito[id];
-        const subtotalItem = item.cantidad * PRECIO_POR_DOCENA;
-        subtotal += subtotalItem;
-
-        container.innerHTML += `
-            <div class="item-carrito-editable">
-                <span class="item-info-nombre">❄️ ${item.nombre}</span>
-                <div class="item-controles-qty">
-                    <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', -1)">-</button>
-                    <span class="qty-display-mini">${item.cantidad}</span>
-                    <button type="button" class="btn-qty-mini" onclick="modificarCantidadCheckout('${id}', 1)">+</button>
-                </div>
-            </div>
-        `;
+        subtotal += item.cantidad * PRECIO_POR_DOCENA;
+        container.innerHTML += filaCarritoHTML(id, item.nombre, item.cantidad);
     });
+
+    // Único producto del catálogo: si no está en el carrito, se deja una fila
+    // para agregarlo sin tener que volver al catálogo principal.
+    if (!carrito['combo5x']) {
+        container.innerHTML += filaCarritoHTML('combo5x', '12 tiras x5 mini bolis (agregar)', 0);
+    }
+
+    if (productosIds.length === 0) {
+        cajaPrecios.style.display = 'none';
+        return;
+    }
 
     const total = subtotal + COSTO_DOMICILIO;
     document.getElementById('precioSubtotal').innerText = `$${subtotal.toLocaleString('es-CO')}`;
@@ -185,16 +228,26 @@ function cerrarAvisoMinimo() {
     if (overlay) overlay.classList.remove('aviso-visible');
 }
 
-// MOSTRAR/OCULTAR FLUJO DE TRANSFERENCIA
-function manejarCambioMetodoPago() {
-    const metodo = document.getElementById('metodoPago').value;
-    const flujo = document.getElementById('flujoTransferencia');
-    if (metodo === 'Bancolombia') {
-        flujo.classList.add('visible');
-    } else {
-        flujo.classList.remove('visible');
-    }
+// PANTALLA DE "PROCESANDO PEDIDO" — evita que el cliente recargue o
+// reenvíe el pedido mientras espera la respuesta del backend
+function mostrarPantallaProcesando() {
+    const overlay = document.getElementById('pantallaProcesandoPedido');
+    if (overlay) overlay.classList.add('visible');
 }
+
+function ocultarPantallaProcesando() {
+    const overlay = document.getElementById('pantallaProcesandoPedido');
+    if (overlay) overlay.classList.remove('visible');
+}
+
+// Avisa al navegador (diálogo nativo) si el cliente intenta cerrar o
+// recargar la página mientras el pedido todavía se está procesando
+window.addEventListener('beforeunload', (event) => {
+    if (procesandoPedido) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
 
 // TICKET FORMATO: N01 ddmmaa
 function generarNumeroTicket() {
@@ -246,6 +299,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
         btnEnviar.textContent = 'Enviando...';
     }
     if (btnWhatsapp) btnWhatsapp.disabled = true;
+    mostrarPantallaProcesando();
 
     const direccion = document.getElementById('direccionCliente').value;
     const barrio = document.getElementById('barrioCliente').value;
@@ -256,7 +310,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
         telefono: document.getElementById('celularCliente').value,
         correo: document.getElementById('correoCliente').value || null,
         direccion: `${direccion}, ${barrio} (${municipio})`,
-        metodo_pago: document.getElementById('metodoPago').value,
+        metodo_pago: 'Contraentrega',
         tipo: 'cliente',
         canal: 'formulario',
         costo_envio: COSTO_DOMICILIO,
@@ -278,10 +332,13 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
         if (response.ok) {
             const pedido = await response.json();
             localStorage.removeItem('carritoBolis');
+            ocultarPantallaProcesando();
+            procesandoPedido = false;
             mostrarConfirmacionFinal(formatearTicket(pedido.numero_ticket));
         } else {
             const detalle = await response.json().catch(() => ({}));
             console.error('Error del backend:', detalle);
+            ocultarPantallaProcesando();
             mostrarAvisoInfo('Hubo un problema al procesar tu pedido. Intenta de nuevo o usa WhatsApp.', 'Error al enviar', '⚠️');
             procesandoPedido = false;
             if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Enviar Pedido'; }
@@ -289,6 +346,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
         }
     } catch (error) {
         console.error('Error de red hacia el backend:', error);
+        ocultarPantallaProcesando();
         mostrarAvisoInfo('Ocurrió un error de red. Intenta realizar el pedido por WhatsApp.', 'Error de red', '⚠️');
         procesandoPedido = false;
         if (btnEnviar) { btnEnviar.disabled = false; btnEnviar.style.opacity = '1'; btnEnviar.textContent = 'Enviar Pedido'; }
@@ -298,6 +356,8 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
 
 // FUNCIÓN DEL BOTÓN DE WHATSAPP CON VALIDACIÓN Y MENSAJE AMENO
 function enviarPorWhatsAppManual() {
+    if (procesandoPedido) return;
+
     const form = document.getElementById('clientOrderForm');
 
     if (!validarDatosCliente()) {
@@ -324,7 +384,6 @@ function enviarPorWhatsAppManual() {
     const barrio = document.getElementById('barrioCliente').value;
     const municipio = document.getElementById('municipioCliente').value;
     const notas = document.getElementById('notasCliente').value || 'Ninguna';
-    const metodoPago = document.getElementById('metodoPago').value;
 
     let listaProductosTexto = '';
     Object.values(carrito).forEach(item => {
@@ -341,7 +400,7 @@ function enviarPorWhatsAppManual() {
         `📞 Celular: ${celular}\n` +
         `📩 Correo Electrónico: ${correo}\n` +
         `📍 Dirección: ${direccion}, ${barrio} (${municipio})\n` +
-        `💳 Método de pago: ${metodoPago}\n\n` +
+        `💳 Método de pago: Contraentrega\n\n` +
         `📦 DETALLE DEL PEDIDO: \n${listaProductosTexto}\n` +
         `💰 Total a pagar: $${total.toLocaleString('es-CO')}\n\n` +
         `📝 Detalles de la entrega: ${notas}`;

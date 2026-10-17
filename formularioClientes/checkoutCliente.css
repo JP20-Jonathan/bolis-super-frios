@@ -396,6 +396,58 @@ textarea {
 }
 
 /* ==========================================================================
+   PANTALLA DE "PROCESANDO PEDIDO" — bloquea la pantalla mientras se envía
+   ========================================================================== */
+#pantallaProcesandoPedido {
+    position: fixed;
+    inset: 0;
+    z-index: 13000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 14, 0.7);
+    backdrop-filter: blur(6px);
+}
+
+#pantallaProcesandoPedido.visible { display: flex; }
+
+.procesando-card {
+    background: rgba(8, 18, 32, 0.95);
+    border: 2px solid var(--accent);
+    border-radius: 22px;
+    padding: 2.2rem 2rem;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 240, 255, 0.15);
+}
+
+.procesando-spinner {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    animation: girarCopoProcesando 1.1s linear infinite;
+}
+
+@keyframes girarCopoProcesando {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.procesando-titulo {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+}
+
+.procesando-texto {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* ==========================================================================
    BOTÓN "VOLVER" FIJO ARRIBA A LA IZQUIERDA — ESTILO CONGELADO
    ========================================================================== */
 .btn-volver-fijo {
@@ -454,7 +506,20 @@ textarea {
     transition: background 0.2s;
 }
 .btn-qty-mini:hover { background: rgba(0, 240, 255, 0.25); border-color: var(--accent); }
-.qty-display-mini { min-width: 22px; text-align: center; font-weight: 800; }
+.qty-display-mini { min-width: 22px; text-align: center; font-weight: 800; cursor: pointer; }
+.qty-input-edit-mini {
+    width: 42px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 2px 0;
+}
+.qty-input-edit-mini::-webkit-inner-spin-button,
+.qty-input-edit-mini::-webkit-outer-spin-button { opacity: 1; }
 
 /* ==========================================================================
    RESUMEN DE PRECIOS
@@ -468,40 +533,15 @@ textarea {
 .precio-linea.total span:last-child { color: var(--accent); }
 
 /* ==========================================================================
-   FLUJO DE PAGO POR TRANSFERENCIA BANCOLOMBIA
+   MÉTODO DE PAGO (ÚNICO: CONTRAENTREGA)
    ========================================================================== */
-#flujoTransferencia {
-    display: none;
-    background: rgba(0,0,0,0.35);
+.metodo-pago-fijo {
+    background: rgba(0,240,255,0.08);
     border: 1px solid rgba(0,240,255,0.3);
-    border-radius: 16px;
-    padding: 1.2rem;
-    margin-top: 1rem;
-    font-size: 0.9rem;
-    line-height: 1.6;
-}
-#flujoTransferencia.visible { display: block; }
-#flujoTransferencia strong { color: var(--accent); }
-#flujoTransferencia .cuenta-bancaria {
-    display: inline-block;
-    background: rgba(0,240,255,0.1);
-    border: 1px dashed var(--accent);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin: 6px 0;
-}
-.btn-whatsapp-comprobante {
-    display: block;
-    background: #25d366;
-    color: #fff;
-    text-decoration: none;
-    font-weight: 800;
-    padding: 0.7rem 1.2rem;
     border-radius: 12px;
-    margin-top: 0.8rem;
-    text-align: center;
+    padding: 0.8rem 1rem;
+    font-weight: 700;
+    color: #ffffff;
 }
 
 /* ==========================================================================

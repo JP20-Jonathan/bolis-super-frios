@@ -33,6 +33,38 @@ function cambiarCantidadVisual(id, delta) {
     }
 }
 
+// Convierte el número de cantidad en un input editable al hacer clic,
+// para escribir la cantidad directamente en vez de usar +/- repetidas veces
+function activarEdicionCantidad(id) {
+    const span = document.getElementById(`display-${id}`);
+    if (!span || span.querySelector('input')) return;
+
+    const valorActual = seleccionesTemporales[id] || 0;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.inputMode = 'numeric';
+    input.className = 'qty-input-edit';
+    input.value = valorActual;
+
+    span.textContent = '';
+    span.appendChild(input);
+    input.focus();
+    input.select();
+
+    const confirmar = () => {
+        let nuevaCantidad = parseInt(input.value, 10);
+        if (isNaN(nuevaCantidad) || nuevaCantidad < 0) nuevaCantidad = valorActual;
+        seleccionesTemporales[id] = nuevaCantidad;
+        span.textContent = nuevaCantidad;
+    };
+
+    input.addEventListener('blur', confirmar);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') input.blur();
+    });
+}
+
 // ==========================================================================
 // CONTROLADOR DEL CARRITO (LOCAL STORAGE)
 // ==========================================================================
