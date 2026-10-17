@@ -19,6 +19,14 @@
 </div>
     </div>
 
+    <div id="pantallaProcesandoPedido">
+        <div class="procesando-card">
+            <div class="procesando-spinner">❄️</div>
+            <p class="procesando-titulo">Procesando tu pedido...</p>
+            <p class="procesando-texto">No cierres ni recargues la página, esto puede tardar unos segundos.</p>
+        </div>
+    </div>
+
     <a href="../index.html" class="btn-volver-fijo">← Volver al catálogo</a>
 
     <!-- Cristales de hielo en las esquinas de la pantalla -->
@@ -87,22 +95,8 @@
             </div>
 
             <div class="form-group">
-                <label for="metodoPago">Método de Pago Preferido</label>
-                <select id="metodoPago" name="Metodo_Pago" required onchange="manejarCambioMetodoPago()">
-                    <option value="Contraentrega">Pago Contraentrega</option>
-                    <option value="Bancolombia">Transferencia Bancolombia</option>
-                </select>
-            </div>
-
-            <div id="flujoTransferencia">
-                <p>1️⃣ Realiza la transferencia exacta por el <strong>total a pagar</strong> a esta cuenta:</p>
-                <span class="cuenta-bancaria">Bancolombia Ahorros: 245-000057-00</span>
-                <p>2️⃣ Toma una <strong>captura de pantalla</strong> del comprobante de pago.</p>
-                <p>3️⃣ Envíanos la captura por WhatsApp para confirmar tu orden:</p>
-                <a href="https://api.whatsapp.com/send?phone=573193833335&text=Hola%2C%20acabo%20de%20realizar%20el%20pago%20por%20transferencia%2C%20adjunto%20mi%20comprobante." target="_blank" class="btn-whatsapp-comprobante">
-                    Enviar comprobante por WhatsApp 💬
-                </a>
-                <p style="margin-top:8px; font-size:0.82rem;">Te confirmaremos tu orden por ese mismo chat. ✅</p>
+                <label>Método de Pago</label>
+                <div class="metodo-pago-fijo">💵 Pago Contraentrega</div>
             </div>
 
             <div class="form-group">
