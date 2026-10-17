@@ -40,7 +40,7 @@
 
             <!-- LOGO EN HEADER -->
             <a href="#" class="logo-mini-container">
-                <img src="img/logoSF.png" alt="Bolis Logo" class="logo-mini-img">
+                <img src="img/logoSF.webp" alt="Bolis Logo" class="logo-mini-img">
             </a>
 
             <button id="menu-hamburguesa">
@@ -50,8 +50,7 @@
             <nav id="menu" class="nav-links">
                 <a href="#inicio">Inicio</a>
                 <a href="#nuestros-sabores">Sabores</a>
-                <a href="../formularioClientes/checkoutCliente.html">Pedidos</a>
-                <a href="../formularioDistribuidores/checkoutDistribuidor.html">Distribuidores</a>
+                <a href="formularioClientes/checkoutCliente.html">Pedidos</a>
             </nav>
             
             <button class="cart-icon" id="cartNavButton" onclick="irAlCheckout()">
@@ -73,15 +72,6 @@
     </div>
 
     
-    <div class="ice-shards-overlay">
-        <div class="shard shard-1"></div>
-        <div class="shard shard-2"></div>
-        <div class="shard shard-3"></div>
-        <div class="shard shard-4"></div>
-        <div class="shard shard-5"></div>
-    </div>
-
-
     <div class="floaties-layer" id="emojiStorm"></div>
 
     <div class="page-container">
@@ -121,7 +111,7 @@
                 <h3 class="banner-interactivo-title">Paquete x5 mini Bolis Glaciales</h3>
                 
                 <div class="paquete-horizontal-wrapper">
-                    <img src="img/paq-bolis-sf.png" alt="Paquete Estación Central Horizontal" class="paquete-horizontal-img">
+                    <img src="img/paq-bolis-sf.webp" alt="Paquete Estación Central Horizontal" class="paquete-horizontal-img">
 
                     <!-- Fixed: Espacios de los sabores corregidos -->
                    <div class="zona-sabor-hover" data-sabor="banana" style="top: 70px; left: 100px; width: 130px; height: 200px;">
@@ -186,7 +176,7 @@
 
                         <div class="quantity-controls">
                             <button class="btn-qty" onclick="cambiarCantidadVisual('combo5x', -1)">-</button>
-                            <span class="qty-display" id="display-combo5x">0</span>
+                            <span class="qty-display" id="display-combo5x" onclick="activarEdicionCantidad('combo5x')">0</span>
                             <button class="btn-qty" onclick="cambiarCantidadVisual('combo5x', 1)">+</button>
 
                             <button class="btn-add-cart" onclick="agregarAlCarrito('combo5x')">
@@ -199,7 +189,7 @@
                         <div class="combo-preview-window">
                             <div class="crystal-glance"></div>
                             <div class="pack-composition-wrapper">
-                                <img src="img/paq-docena-semifondo.png" class="mini-boli b-chicle combo-img-hover" alt="Bubblegum">
+                                <img src="img/paq-docena-semifondo.webp" class="mini-boli b-chicle combo-img-hover" alt="Bubblegum">
                             </div>
                             <div class="pack-floor-shadow"></div>
                         </div>
@@ -215,7 +205,7 @@
     <div class="footer-grid">
         <div class="footer-col branding-block">
             <div class="logo-footer-container">
-                <img src="img/logoSF.png" alt="Bolis Logo" class="logo-footer-img">
+                <img src="img/logoSF.webp" alt="Bolis Logo" class="logo-footer-img">
             </div>
             <p class="footer-description">
                 Estamos en constante crecimiento distribuyendo sensaciones heladas de alta calidad en Medellín y toda el area metropolitana. 
@@ -244,17 +234,6 @@
                     </p>
                     <div class="footer-links-inline">
                         <a href="formularioClientes/checkoutCliente.html" class="footer-pill-link">Formulario Clientes</a>
-                        <a href="https://wa.me/573193833335" target="_blank" class="footer-pill-link footer-pill-link--whatsapp">WhatsApp</a>
-                    </div>
-                </div>
-
-                <div class="footer-action-card">
-                    <div class="footer-action-title">Distribuidores</div>
-                    <p class="txt-direccion">
-                        Si quieres ser distribuidor de Bolis Súper Fríos, puedes contactarnos por los siguientes medios.
-                    </p>
-                    <div class="footer-links-inline">
-                        <a href="formularioDistribuidores/checkoutDistribuidor.html" class="footer-pill-link">Formulario Distribuidores</a>
                         <a href="https://wa.me/573193833335" target="_blank" class="footer-pill-link footer-pill-link--whatsapp">WhatsApp</a>
                     </div>
                 </div>
