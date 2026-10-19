@@ -19,6 +19,14 @@
     font-family: 'system-ui', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Honeypot anti-bot: invisible para personas (fuera de pantalla, no
+   display:none/visibility:hidden, que algunos bots sí detectan y evitan). */
+.honeypot-field {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+}
+
 /* FONDO DE CONGELADOR — imagen fija, sin scroll ni niveles */
 #freezer-background-checkout {
     position: fixed;

@@ -57,6 +57,10 @@
 
         <form id="clientOrderForm" action="https://formspree.io/f/xqeokyyg" method="POST">
 
+            <!-- Honeypot anti-bot: invisible para personas, los bots que
+                 autorrellenan formularios sí lo completan y eso los delata. -->
+            <input type="text" name="campo_control" id="campoControlCliente" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
             <div class="form-group">
                 <label for="nombreCliente">Nombre Completo</label>
                 <input type="text" id="nombreCliente" name="Nombre_Cliente" required>

@@ -315,6 +315,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async func
         canal: 'formulario',
         costo_envio: COSTO_DOMICILIO,
         notas: document.getElementById('notasCliente').value || null,
+        campo_control: document.getElementById('campoControlCliente').value,
         items: Object.values(carrito).map(item => ({
             sabor: 'Tira combo 5 sabores (docena)',
             cantidad: item.cantidad,
