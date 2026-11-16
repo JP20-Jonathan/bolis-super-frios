@@ -21,6 +21,7 @@ const $ = (id) => document.getElementById(id);
 document.addEventListener('DOMContentLoaded', () => {
     inicializarCantidad();
     inicializarValidaciones();
+    cargarDatosRecordados();
     $('clientOrderForm').addEventListener('submit', enviarPedido);
     $('clientOrderForm').addEventListener('input', () => { claveIdempotencia = null; });
     $('btnWhatsappCliente').addEventListener('click', enviarPorWhatsApp);
@@ -130,6 +131,37 @@ function leerFormulario() {
 }
 
 // ==========================================================================
+// RECORDAR DATOS — solo si la persona marca la casilla. Se guardan en ESTE
+// dispositivo (localStorage), nunca en el servidor, y sin las notas.
+// Desmarcar la casilla y enviar un pedido los borra.
+// ==========================================================================
+const CLAVE_DATOS = 'bolisDatosCliente';
+const CAMPOS_RECORDADOS = ['nombreCliente', 'celularCliente', 'correoCliente', 'direccionCliente', 'barrioCliente', 'municipioCliente'];
+
+function cargarDatosRecordados() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_DATOS));
+        if (!datos || typeof datos !== 'object') return;
+        CAMPOS_RECORDADOS.forEach((id) => {
+            if (typeof datos[id] === 'string' && datos[id]) $(id).value = datos[id];
+        });
+        $('recordarDatos').checked = true;
+    } catch (e) { /* sin almacenamiento o datos dañados: formulario vacío */ }
+}
+
+function guardarDatosRecordados() {
+    try {
+        if (!$('recordarDatos').checked) {
+            localStorage.removeItem(CLAVE_DATOS);
+            return;
+        }
+        const datos = {};
+        CAMPOS_RECORDADOS.forEach((id) => { datos[id] = $(id).value.trim(); });
+        localStorage.setItem(CLAVE_DATOS, JSON.stringify(datos));
+    } catch (e) { /* sin almacenamiento: no se recuerda, el pedido sigue igual */ }
+}
+
+// ==========================================================================
 // MENSAJES Y ESTADOS DE PANTALLA
 // ==========================================================================
 function mostrarMensaje(texto, tipo = 'error') {
@@ -232,6 +264,7 @@ async function enviarPedido(event) {
         const cuerpo = await response.json().catch(() => ({}));
 
         if (response.ok) {
+            guardarDatosRecordados();
             Tienda.vaciar();
             claveIdempotencia = null;
             fijarProcesando(false);

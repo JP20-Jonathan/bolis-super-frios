@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Finalizar pedido ❄️ | Bolis Súper Fríos</title>
+    <title>Finalizar pedido | Bolis Súper Fríos</title>
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#040812">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <link rel="icon" type="image/png" href="../img/icono-180.png">
     <link rel="stylesheet" href="checkout.css">
 </head>
 <body>
     <div class="fondo" aria-hidden="true"></div>
 
     <header class="barra-superior">
-        <a href="../index.html" class="btn-volver">← Catálogo</a>
+        <a href="../index.html" class="btn-volver"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#flecha-izq"></use></svg> Catálogo</a>
         <img src="../img/logoSF.webp" alt="Bolis Súper Fríos" class="barra-logo" width="700" height="189">
     </header>
 
@@ -26,7 +26,7 @@
         <section class="order-summary-box" aria-label="Resumen del pedido">
             <div class="item-carrito">
                 <div class="item-info">
-                    <span class="item-info-nombre">❄️ Docena de tiras x5 mini bolis</span>
+                    <span class="item-info-nombre">Docena de tiras x5 mini bolis</span>
                     <span class="item-info-detalle" id="itemDetalle">12 tiras</span>
                 </div>
                 <div class="item-controles-qty">
@@ -90,7 +90,12 @@
                 <textarea id="notasCliente" name="notas" maxlength="250" placeholder="Ej. Tocar el timbre del portón blanco, llevar cambio de $50.000..."></textarea>
             </div>
 
-            <div class="metodo-pago-fijo">💵 Pagas contraentrega, cuando recibas tu pedido</div>
+            <div class="metodo-pago-fijo"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#billete"></use></svg> Pagas contraentrega, cuando recibas tu pedido</div>
+
+            <label class="recordar-datos">
+                <input type="checkbox" id="recordarDatos">
+                <span>Recordar mis datos en este dispositivo para mi próxima compra</span>
+            </label>
 
             <p class="mensaje-envio" id="mensajeEnvio" role="alert" hidden></p>
 
@@ -98,29 +103,29 @@
 
             <div class="separador-o"><span>o si prefieres</span></div>
 
-            <button type="button" id="btnWhatsappCliente" class="btn-whatsapp">💬 Pedir por WhatsApp</button>
+            <button type="button" id="btnWhatsappCliente" class="btn-whatsapp"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#chat"></use></svg> Pedir por WhatsApp</button>
         </form>
     </main>
 
     <div id="pantallaProcesandoPedido" role="status" aria-live="polite">
         <div class="procesando-card">
-            <div class="procesando-spinner" aria-hidden="true">❄️</div>
+            <div class="procesando-spinner"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#copo"></use></svg></div>
             <p class="procesando-titulo">Enviando tu pedido...</p>
             <p class="procesando-texto" id="procesandoTexto">No cierres ni recargues la página.</p>
         </div>
     </div>
 
     <main id="pantallaConfirmacionFinal" tabindex="-1">
-        <div class="confirmacion-icono" aria-hidden="true">✅</div>
+        <div class="confirmacion-icono"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#check"></use></svg></div>
         <h1 class="confirmacion-titulo">¡Pedido recibido!</h1>
         <p class="confirmacion-texto">
-            Gracias por tu compra. Muy pronto nos comunicaremos contigo para coordinar la entrega. ❄️
+            Gracias por tu compra. Muy pronto nos comunicaremos contigo para coordinar la entrega.
         </p>
         <p class="confirmacion-ticket-label">Tu número de pedido</p>
         <div class="confirmacion-ticket-num" id="ticketFinalMostrado"></div>
         <div class="confirmacion-acciones">
-            <a href="#" class="btn-whatsapp" id="linkWhatsappConfirmacion" target="_blank" rel="noopener">💬 ¿Dudas? Escríbenos</a>
-            <a href="../index.html" class="btn-volver">← Volver al inicio</a>
+            <a href="#" class="btn-whatsapp" id="linkWhatsappConfirmacion" target="_blank" rel="noopener"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#chat"></use></svg> ¿Dudas? Escríbenos</a>
+            <a href="../index.html" class="btn-volver"><svg class="icono" aria-hidden="true"><use href="../img/iconos.svg#flecha-izq"></use></svg> Volver al inicio</a>
         </div>
     </main>
 

@@ -89,6 +89,20 @@ input {
     outline-offset: 3px;
 }
 
+/* Íconos: sprite propio en img/iconos.svg (Lucide). Heredan el color del
+   texto y escalan con el tamaño de letra del elemento que los contiene. */
+.icono {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    vertical-align: -0.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .page-container {
     position: relative;
     z-index: 2;
@@ -111,7 +125,10 @@ input {
     z-index: -3;
     pointer-events: none;
     background-color: var(--fondo-oscuro);
+    /* De arriba hacia abajo: aurora polar tenue, velo oscuro, foto */
     background-image:
+        radial-gradient(ellipse 80% 30% at 60% 0%, rgba(70, 255, 200, 0.13), transparent 70%),
+        radial-gradient(ellipse 60% 26% at 12% 4%, rgba(90, 150, 255, 0.16), transparent 70%),
         linear-gradient(180deg, rgba(4, 8, 18, 0.62) 0%, rgba(4, 8, 18, 0.48) 45%, rgba(4, 8, 18, 0.72) 100%),
         url("img/freezer-1.webp");
     background-size: cover;
@@ -146,7 +163,11 @@ input {
 .copo-nieve {
     position: absolute;
     top: -3rem;
-    user-select: none;
+    fill: none;
+    stroke: #dff4ff;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     animation: caerCopo linear infinite;
     will-change: transform;
 }
@@ -170,6 +191,19 @@ input {
     padding: 0 1.5rem;
     background: rgba(4, 8, 18, 0.94);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Carámbanos colgando del header (decoración estática, no intercepta toques) */
+.main-header::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 22px;
+    z-index: -1;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='22' viewBox='0 0 220 22'><path d='M6 0l4 13 4-13z M34 0l3 7 3-7z M58 0l5 21 5-21z M90 0l3 9 3-9z M118 0l4 16 4-16z M150 0l3 6 3-6z M172 0l4 12 4-12z M200 0l3 8 3-8z' fill='%23d5f1ff' fill-opacity='0.55'/></svg>") repeat-x;
 }
 
 .header-container {
@@ -254,6 +288,15 @@ input {
 #menu-hamburguesa.menu-abierto {
     color: var(--color-cian);
     border-color: var(--color-cian);
+}
+
+#menu-hamburguesa .icono-cerrar,
+#menu-hamburguesa.menu-abierto .icono-menu {
+    display: none;
+}
+
+#menu-hamburguesa.menu-abierto .icono-cerrar {
+    display: block;
 }
 
 @media (max-width: 768px) {
@@ -360,6 +403,21 @@ input {
     border: 1.5px solid rgba(255, 255, 255, 0.45);
     border-radius: 999px;
     transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-principal,
+.btn-secundario {
+    gap: 0.5rem;
+}
+
+.btn-secundario--whatsapp {
+    border-color: var(--color-whatsapp);
+}
+
+.btn-secundario--whatsapp:hover {
+    border-color: var(--color-whatsapp);
+    color: #ffffff;
+    background: rgba(37, 211, 102, 0.22);
 }
 
 .btn-secundario:hover {
@@ -566,35 +624,63 @@ input {
     width: 100%;
 }
 
-/* Color de cada sabor: lo usan la zona sobre la imagen y su botón */
+/* Color de cada sabor: lo usan su botón y el brillo del foco */
 [data-sabor="banana"]    { --c: #ff2d87; }
 [data-sabor="chicle"]    { --c: #29bdff; }
 [data-sabor="coco"]      { --c: #e2e8f0; }
 [data-sabor="mantecado"] { --c: #ffbf00; }
 [data-sabor="champagne"] { --c: #b06cff; }
 
-/* Zonas calibradas a mano sobre la imagen del paquete, en % de su caja.
-   Si se cambia la imagen hay que volver a calibrarlas. */
-.zona-sabor {
-    position: absolute;
-    border-radius: 12px;
-    border: 2px solid var(--c);
-    background: color-mix(in srgb, var(--c) 14%, transparent);
-    box-shadow: 0 0 22px color-mix(in srgb, var(--c) 55%, transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
+/* FOCO DE LUZ — en vez de encerrar el sabor en un recuadro, se oscurece un
+   poco el resto del paquete y el sabor activo queda iluminado. El foco se
+   desliza de un sabor al siguiente.
+
+   Posiciones calibradas a mano sobre la imagen (centro de cada sabor, en %).
+   Si se cambia la imagen del paquete hay que volver a calibrarlas. */
+@property --foco-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --foco-y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+
+.paquete-horizontal-wrapper {
+    --foco-x: 50%;
+    --foco-y: 50%;
+    transition: --foco-x 0.45s ease, --foco-y 0.45s ease;
 }
 
-.zona-sabor.activo {
+.paquete-horizontal-wrapper[data-activo="banana"]    { --foco-x: 19.5%; --foco-y: 45.5%; --c: #ff2d87; }
+.paquete-horizontal-wrapper[data-activo="chicle"]    { --foco-x: 38%;   --foco-y: 49%;   --c: #29bdff; }
+.paquete-horizontal-wrapper[data-activo="coco"]      { --foco-x: 54.5%; --foco-y: 52%;   --c: #e2e8f0; }
+.paquete-horizontal-wrapper[data-activo="mantecado"] { --foco-x: 70%;   --foco-y: 53.5%; --c: #ffbf00; }
+.paquete-horizontal-wrapper[data-activo="champagne"] { --foco-x: 85.5%; --foco-y: 55.5%; --c: #b06cff; }
+
+/* La máscara usa la propia foto: la sombra y el brillo solo caen sobre el
+   paquete, nunca sobre el fondo transparente que lo rodea */
+.paquete-foco,
+.paquete-foco::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask: url("img/paq-bolis-sf.webp") center / 100% 100% no-repeat;
+    mask: url("img/paq-bolis-sf.webp") center / 100% 100% no-repeat;
+}
+
+/* Sombra sobre los sabores que no están activos */
+.paquete-foco {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: radial-gradient(ellipse 15% 58% at var(--foco-x) var(--foco-y), transparent 0%, transparent 52%, rgba(4, 8, 18, 0.68) 100%);
+}
+
+/* Brillo sobre el sabor activo */
+.paquete-foco::after {
+    content: '';
+    mix-blend-mode: screen;
+    background: radial-gradient(ellipse 12% 46% at var(--foco-x) var(--foco-y), color-mix(in srgb, var(--c) 45%, #ffffff 20%) 0%, transparent 100%);
+    opacity: 0.55;
+}
+
+.paquete-horizontal-wrapper[data-activo] .paquete-foco {
     opacity: 1;
 }
-
-.zona-sabor[data-sabor="banana"]    { top: 13%; left: 10%; width: 19%; height: 65%; }
-.zona-sabor[data-sabor="chicle"]    { top: 19%; left: 29%; width: 18%; height: 60%; }
-.zona-sabor[data-sabor="coco"]      { top: 22%; left: 47%; width: 15%; height: 60%; }
-.zona-sabor[data-sabor="mantecado"] { top: 24%; left: 62%; width: 16%; height: 59%; }
-.zona-sabor[data-sabor="champagne"] { top: 26%; left: 78%; width: 15%; height: 59%; }
 
 .sabores-chips {
     display: flex;
@@ -706,7 +792,20 @@ input {
     background: var(--panel);
     border: 1px solid var(--panel-borde);
     border-radius: 28px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.05);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 40px rgba(140, 215, 255, 0.08);
+}
+
+/* Nieve acumulada sobre el borde superior de la tarjeta */
+.combo-ice-container::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 26px;
+    width: min(46%, 380px);
+    height: 22px;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22' preserveAspectRatio='none'><path d='M0 9 Q0 0 12 0 H288 Q300 0 300 9 Q290 15 274 10 Q258 21 238 11 Q214 4 194 12 Q170 22 150 11 Q126 3 100 12 Q80 20 60 10 Q36 4 20 12 Q6 17 0 9Z' fill='%23eefaff'/></svg>") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 .combo-price-badge {
@@ -783,7 +882,14 @@ input {
     list-style: none;
 }
 
+.feature-pill .icono {
+    color: var(--color-cian);
+}
+
 .feature-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     padding: 0.6rem 1rem;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
@@ -903,9 +1009,18 @@ input {
 }
 
 .combo-confianza {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.2rem;
     font-size: 0.9rem;
-    text-align: center;
     color: var(--texto-suave);
+}
+
+.combo-confianza span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 @media (max-width: 768px) {
@@ -993,120 +1108,175 @@ input {
 }
 
 /* ==========================================================================
-   9. FOOTER
+   9. FOOTER — llamado final a comprar + datos de contacto y entregas
    ========================================================================== */
 .main-footer {
     position: relative;
     z-index: 2;
-    padding: 3rem 1.5rem 2rem;
-    background: rgba(4, 8, 18, 0.94);
-    border-top: 1px solid rgba(0, 240, 255, 0.15);
+    margin-top: 2rem;
+    padding: 0 1.5rem 1.5rem;
+    background: linear-gradient(180deg, rgba(6, 16, 32, 0.96) 0%, rgba(3, 7, 15, 0.99) 100%);
+    border-top: 1px solid rgba(200, 238, 255, 0.4);
+}
+
+/* Banco de nieve sobre el borde superior del footer */
+.main-footer::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    height: 26px;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'><path d='M0 26 V16 Q40 2 90 12 Q150 24 210 10 Q270 -2 330 10 Q400 22 460 8 Q530 -4 600 14 V26Z' fill='%23dff4ff' fill-opacity='0.16'/><path d='M0 26 V20 Q60 10 120 18 Q200 28 280 16 Q360 6 440 18 Q520 28 600 18 V26Z' fill='%23061020' fill-opacity='0.96'/></svg>") center / 100% 100% no-repeat;
+}
+
+.footer-cta {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-cta-titulo {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: var(--grad-titulo-azul);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.footer-cta-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
 }
 
 .footer-grid {
     max-width: 1200px;
-    margin: 0 auto 1.5rem;
+    margin: 0 auto;
+    padding: 2.5rem 0 2rem;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 2rem;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2.5rem;
 }
 
 .branding-block {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
 }
 
 .logo-footer-img {
-    height: 38px;
+    height: 44px;
     width: auto;
 }
 
-.footer-description,
-.txt-direccion {
-    max-width: 340px;
-    font-size: 0.9rem;
+.footer-description {
+    max-width: 380px;
+    font-size: 0.95rem;
     line-height: 1.6;
     color: var(--texto-suave);
 }
 
 .footer-col h3 {
-    margin-bottom: 0.8rem;
-    font-size: 1.05rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
     color: var(--color-cian);
 }
 
-.social-vertical-list {
+.footer-lista {
+    list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.2rem;
 }
 
-.social-link {
+.footer-link,
+.footer-dato {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 0.65rem;
     min-height: 44px;
     font-size: 0.95rem;
-    font-weight: 600;
     color: #ffffff;
     text-decoration: none;
     overflow-wrap: anywhere;
 }
 
-.social-link img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    flex-shrink: 0;
+.footer-link .icono,
+.footer-dato .icono {
+    color: var(--color-cian);
 }
 
-.footer-links-inline {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 0.9rem;
+.footer-link:hover {
+    color: var(--color-cian);
 }
 
-.footer-pill-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0.5rem 1.1rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #ffffff;
-    text-decoration: none;
-    background: rgba(0, 240, 255, 0.12);
-    border: 1px solid rgba(0, 240, 255, 0.3);
-    border-radius: 999px;
-    transition: background 0.2s ease;
-}
-
-.footer-pill-link:hover {
-    background: rgba(0, 240, 255, 0.22);
-}
-
-.footer-pill-link--whatsapp {
-    background: rgba(37, 211, 102, 0.16);
-    border-color: rgba(37, 211, 102, 0.4);
-}
-
-.footer-pill-link--whatsapp:hover {
-    background: rgba(37, 211, 102, 0.28);
+.footer-dato {
+    color: var(--texto-suave);
 }
 
 .footer-copyright {
     max-width: 1200px;
     margin: 0 auto;
-    padding-top: 1rem;
+    padding-top: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
     font-size: 0.85rem;
-    text-align: center;
     color: var(--texto-suave);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-arriba {
+    color: var(--texto-suave);
+}
+
+.footer-arriba:hover {
+    color: var(--color-cian);
+}
+
+@media (max-width: 768px) {
+    .main-footer {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .footer-cta {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+    .footer-cta-acciones {
+        flex-direction: column;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+        padding: 2rem 0 1.5rem;
+    }
+
+    .footer-copyright {
+        justify-content: center;
+        text-align: center;
+    }
 }
 
 /* ==========================================================================

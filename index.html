@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Bolis Súper Fríos ❄️ | Mini bolis a domicilio en Medellín</title>
+    <title>Bolis Súper Fríos | Mini bolis a domicilio en Medellín</title>
     <meta name="description" content="Mini bolis de 5 sabores: banana, chicle, coco, mantecado y champagne. Pide tu docena de tiras a domicilio en Medellín y el área metropolitana. Pagas al recibir.">
     <meta name="theme-color" content="#040812">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Bolis Súper Fríos ❄️">
+    <meta property="og:title" content="Bolis Súper Fríos">
     <meta property="og:description" content="Mini bolis de 5 sabores a domicilio en Medellín y el área metropolitana. Pagas al recibir.">
     <meta property="og:image" content="https://bolissuperfrios.vercel.app/img/og-bolis.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <link rel="icon" type="image/png" href="img/icono-180.png">
     <link rel="apple-touch-icon" href="img/icono-180.png">
     <link rel="preload" as="image" href="img/freezer-1.webp" type="image/webp">
     <link rel="stylesheet" href="styles.css">
@@ -38,11 +38,11 @@
             </nav>
 
             <a class="cart-icon" id="cartNavButton" href="leadForm/checkout.html" aria-label="Ver mi pedido">
-                <span aria-hidden="true">🛒</span>
+                <svg class="icono" aria-hidden="true"><use href="img/iconos.svg#carrito"></use></svg>
                 <span class="cart-count" id="headerCartCount">0</span>
             </a>
 
-            <button type="button" id="menu-hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">☰</button>
+            <button type="button" id="menu-hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg class="icono icono-menu" aria-hidden="true"><use href="img/iconos.svg#menu"></use></svg><svg class="icono icono-cerrar" aria-hidden="true"><use href="img/iconos.svg#cerrar"></use></svg></button>
         </div>
     </header>
 
@@ -79,7 +79,7 @@
 
             <div class="hero-acciones">
                 <a href="#comprar" class="btn-principal" id="heroCta">Pedir ahora</a>
-                <a href="#nuestros-sabores" class="btn-secundario">Ver sabores ↓</a>
+                <a href="#nuestros-sabores" class="btn-secundario">Ver sabores <svg class="icono" aria-hidden="true"><use href="img/iconos.svg#flecha-abajo"></use></svg></a>
             </div>
         </section>
 
@@ -90,13 +90,9 @@
                 <div class="paquete-pin-inner">
                     <h2 class="section-main-title">Mini Bolis</h2>
 
-                    <div class="paquete-horizontal-wrapper">
+                    <div class="paquete-horizontal-wrapper" id="paqueteSabores">
                         <img src="img/paq-bolis-sf.webp" alt="Tira de 5 mini bolis: banana, chicle, coco, mantecado y champagne" class="paquete-horizontal-img" width="1600" height="740" loading="lazy" decoding="async">
-                        <div class="zona-sabor" data-sabor="banana"></div>
-                        <div class="zona-sabor" data-sabor="chicle"></div>
-                        <div class="zona-sabor" data-sabor="coco"></div>
-                        <div class="zona-sabor" data-sabor="mantecado"></div>
-                        <div class="zona-sabor" data-sabor="champagne"></div>
+                        <div class="paquete-foco" aria-hidden="true"></div>
                     </div>
 
                     <div class="sabores-chips" role="group" aria-label="Sabores">
@@ -108,11 +104,11 @@
                     </div>
 
                     <div class="sabores-descripciones" aria-live="polite">
-                        <p class="sabor-desc" data-sabor="banana">Sí... es fucsia. Nosotros tampoco sabemos por qué, pero sabe increíblemente a banana. 🍌🩷</p>
-                        <p class="sabor-desc" data-sabor="chicle">Crea y despierta recuerdos. Dulce, intenso y nunca pierde su sabor. 🍬💙</p>
-                        <p class="sabor-desc" data-sabor="coco">No incluye playa... pero el sabor hace el resto. 🥥🌴</p>
-                        <p class="sabor-desc" data-sabor="mantecado">El sabor de siempre: cremoso, suave e imposible de olvidar. 🍦💛</p>
-                        <p class="sabor-desc" data-sabor="champagne">Refrescante, diferente y con un toque elegante que lo hace único. 🥂❄️</p>
+                        <p class="sabor-desc" data-sabor="banana">Sí... es fucsia. Nosotros tampoco sabemos por qué, pero sabe increíblemente a banana.</p>
+                        <p class="sabor-desc" data-sabor="chicle">Crea y despierta recuerdos. Dulce, intenso y nunca pierde su sabor.</p>
+                        <p class="sabor-desc" data-sabor="coco">No incluye playa... pero el sabor hace el resto.</p>
+                        <p class="sabor-desc" data-sabor="mantecado">El sabor de siempre: cremoso, suave e imposible de olvidar.</p>
+                        <p class="sabor-desc" data-sabor="champagne">Refrescante, diferente y con un toque elegante que lo hace único.</p>
                     </div>
 
                     <p class="sabores-pista">Desliza para probar cada sabor · ¿cuál es tu favorito?</p>
@@ -136,9 +132,9 @@
                     </div>
 
                     <ul class="combo-features-list">
-                        <li class="feature-pill">🌈 Sabor de principio a fin</li>
-                        <li class="feature-pill">🧊 Nunca se vuelven un bloque de hielo</li>
-                        <li class="feature-pill">🔒 Sellado térmico</li>
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#destello"></use></svg> Sabor de principio a fin</li>
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#copo"></use></svg> Nunca se vuelven un bloque de hielo</li>
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#escudo"></use></svg> Sellado térmico</li>
                     </ul>
 
                     <div class="combo-visual-side">
@@ -160,8 +156,8 @@
                             <strong id="comboTotalPrecio">$24.000</strong>
                         </p>
 
-                        <button type="button" class="btn-principal btn-pedir" id="btnPedirAhora">Pedir ahora →</button>
-                        <p class="combo-confianza">💵 Pagas al recibir · 🚚 Medellín y área metropolitana</p>
+                        <button type="button" class="btn-principal btn-pedir" id="btnPedirAhora">Pedir ahora <svg class="icono" aria-hidden="true"><use href="img/iconos.svg#flecha-der"></use></svg></button>
+                        <p class="combo-confianza"><span><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#billete"></use></svg> Pagas al recibir</span><span><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#camion"></use></svg> Medellín y área metropolitana</span></p>
                     </div>
                 </div>
             </div>
@@ -170,40 +166,43 @@
     </main>
 
     <footer class="main-footer" id="pie">
+        <div class="footer-cta">
+            <p class="footer-cta-titulo">¿Listo para refrescarte?</p>
+            <div class="footer-cta-acciones">
+                <a href="leadForm/checkout.html" class="btn-principal">Hacer mi pedido</a>
+                <a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="btn-secundario btn-secundario--whatsapp"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#chat"></use></svg> WhatsApp</a>
+            </div>
+        </div>
+
         <div class="footer-grid">
             <div class="footer-col branding-block">
                 <img src="img/logoSF.webp" alt="Bolis Súper Fríos" class="logo-footer-img" width="700" height="189" loading="lazy">
                 <p class="footer-description">
-                    Estamos en constante crecimiento distribuyendo sensaciones heladas de alta calidad en Medellín y toda el área metropolitana.
+                    Mini bolis de 5 sabores que nunca se vuelven un bloque de hielo. Seguimos creciendo y llevando frío del bueno a toda el área metropolitana.
                 </p>
             </div>
 
             <div class="footer-col">
                 <h3>Contáctanos</h3>
-                <div class="social-vertical-list">
-                    <a href="mailto:bolissuperfrios@gmail.com" class="social-link">
-                        <img src="img/icons/gmail.png" alt="" width="22" height="22" loading="lazy"> bolissuperfrios@gmail.com
-                    </a>
-                    <a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="social-link">
-                        <img src="img/icons/whatsapp.png" alt="" width="22" height="22" loading="lazy"> +57 319-383-3335
-                    </a>
-                </div>
+                <ul class="footer-lista">
+                    <li><a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="footer-link"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#chat"></use></svg> +57 319 383 3335</a></li>
+                    <li><a href="mailto:bolissuperfrios@gmail.com" class="footer-link"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#correo"></use></svg> bolissuperfrios@gmail.com</a></li>
+                </ul>
             </div>
 
             <div class="footer-col">
-                <h3>Pedidos y entregas</h3>
-                <p class="txt-direccion">
-                    Haz tu pedido por el formulario o escríbenos por WhatsApp. Pagas contraentrega.
-                </p>
-                <div class="footer-links-inline">
-                    <a href="leadForm/checkout.html" class="footer-pill-link">Hacer pedido</a>
-                    <a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="footer-pill-link footer-pill-link--whatsapp">WhatsApp</a>
-                </div>
+                <h3>Entregas</h3>
+                <ul class="footer-lista">
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#ubicacion"></use></svg> Medellín, Itagüí, Envigado y Sabaneta</li>
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#billete"></use></svg> Pagas contraentrega</li>
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="img/iconos.svg#copo"></use></svg> Llegan congelados a tu puerta</li>
+                </ul>
             </div>
         </div>
 
         <div class="footer-copyright">
-            © 2026 Bolis Súper Fríos. Todos los derechos reservados. Diseñado para mitigar el calor con estilo.
+            <span>© 2026 Bolis Súper Fríos. Todos los derechos reservados.</span>
+            <a href="#inicio" class="footer-arriba">Volver arriba</a>
         </div>
     </footer>
 

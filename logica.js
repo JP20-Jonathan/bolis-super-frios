@@ -134,6 +134,7 @@ function inicializarSabores() {
     const riel = document.getElementById('rielSabores');
     const interno = riel && riel.querySelector('.paquete-pin-inner');
     const chips = Array.from(document.querySelectorAll('.chip-sabor'));
+    const paquete = document.getElementById('paqueteSabores');
     if (!riel || !interno || chips.length === 0) return;
 
     const total = chips.length;
@@ -144,9 +145,11 @@ function inicializarSabores() {
         if (indice === activo) return;
         activo = indice;
         const sabor = chips[indice].dataset.sabor;
-        document.querySelectorAll('.chip-sabor, .zona-sabor, .sabor-desc').forEach(el => {
+        document.querySelectorAll('.chip-sabor, .sabor-desc').forEach(el => {
             el.classList.toggle('activo', el.dataset.sabor === sabor);
         });
+        // El CSS mueve el foco de luz sobre el paquete según este atributo
+        if (paquete) paquete.dataset.activo = sabor;
         chips.forEach((chip, i) => chip.setAttribute('aria-pressed', String(i === indice)));
     }
 
@@ -217,17 +220,23 @@ function inicializarEscarcha() {
 // ==========================================================================
 // NIEVE — pocos copos, animados solo con transform (barato para el móvil)
 // ==========================================================================
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 function crearNieve() {
     const contenedor = document.getElementById('nieve');
     if (!contenedor || SIN_ANIMACIONES) return;
 
     const totalCopos = ES_MOVIL.matches ? 7 : 12;
     for (let i = 0; i < totalCopos; i++) {
-        const copo = document.createElement('span');
-        copo.className = 'copo-nieve';
-        copo.textContent = '❄️';
+        const copo = document.createElementNS(SVG_NS, 'svg');
+        const uso = document.createElementNS(SVG_NS, 'use');
+        uso.setAttribute('href', 'img/iconos.svg#copo');
+        copo.appendChild(uso);
+        copo.setAttribute('class', 'copo-nieve');
         copo.style.left = `${Math.random() * 100}%`;
-        copo.style.fontSize = `${(Math.random() * 1.1 + 0.6).toFixed(2)}rem`;
+        const lado = `${(Math.random() * 1.1 + 0.7).toFixed(2)}rem`;
+        copo.style.width = lado;
+        copo.style.height = lado;
         copo.style.opacity = (Math.random() * 0.4 + 0.25).toFixed(2);
         copo.style.animationDuration = `${(Math.random() * 8 + 9).toFixed(1)}s`;
         copo.style.animationDelay = `-${(Math.random() * 15).toFixed(1)}s`;
@@ -246,7 +255,6 @@ function inicializarMenuHamburguesa() {
     function fijarEstado(abierto) {
         menu.classList.toggle('show', abierto);
         boton.classList.toggle('menu-abierto', abierto);
-        boton.textContent = abierto ? '✕' : '☰';
         boton.setAttribute('aria-expanded', String(abierto));
         boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
     }
