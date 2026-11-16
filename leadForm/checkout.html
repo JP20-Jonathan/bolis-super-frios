@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Finalizar pedido ❄️ | Bolis Súper Fríos</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#040812">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+    <div class="fondo" aria-hidden="true"></div>
+
+    <header class="barra-superior">
+        <a href="../index.html" class="btn-volver">← Catálogo</a>
+        <img src="../img/logoSF.webp" alt="Bolis Súper Fríos" class="barra-logo" width="700" height="189">
+    </header>
+
+    <main class="checkout-wrapper" id="checkoutWrapperCliente">
+        <div class="header-checkout">
+            <h1>Tu pedido</h1>
+            <p>Déjanos tus datos de entrega y te contactamos para coordinar el envío.</p>
+        </div>
+
+        <section class="order-summary-box" aria-label="Resumen del pedido">
+            <div class="item-carrito">
+                <div class="item-info">
+                    <span class="item-info-nombre">❄️ Docena de tiras x5 mini bolis</span>
+                    <span class="item-info-detalle" id="itemDetalle">12 tiras</span>
+                </div>
+                <div class="item-controles-qty">
+                    <button type="button" class="btn-qty-mini" id="btnMenos" aria-label="Quitar una docena">−</button>
+                    <input type="number" class="qty-input-mini" id="cantidadDocenas" value="1" min="1" max="500" step="1" inputmode="numeric" autocomplete="off" aria-label="Cantidad de docenas">
+                    <button type="button" class="btn-qty-mini" id="btnMas" aria-label="Agregar una docena">+</button>
+                </div>
+            </div>
+            <div class="precio-resumen-box">
+                <div class="precio-linea"><span>Subtotal</span><span id="precioSubtotal">$0</span></div>
+                <div class="precio-linea"><span>Domicilio</span><span id="precioDomicilio">$0</span></div>
+                <div class="precio-linea total"><span>Total a pagar</span><span id="precioTotal">$0</span></div>
+            </div>
+        </section>
+
+        <form id="clientOrderForm">
+
+            <!-- Honeypot anti-bot: invisible para personas, los bots que
+                 autorrellenan formularios sí lo completan y eso los delata. -->
+            <input type="text" name="campo_control" id="campoControlCliente" class="honeypot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="form-group">
+                <label for="nombreCliente">Nombre completo</label>
+                <input type="text" id="nombreCliente" name="nombre" required maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="next">
+            </div>
+
+            <div class="form-group">
+                <label for="celularCliente">Número de celular</label>
+                <input type="tel" id="celularCliente" name="celular" required maxlength="10" pattern="[0-9]{10}" inputmode="numeric" autocomplete="tel-national" placeholder="3001234567" enterkeyhint="next">
+            </div>
+
+            <div class="form-group">
+                <label for="correoCliente">Correo electrónico <span class="opcional">(opcional)</span></label>
+                <input type="email" id="correoCliente" name="correo" maxlength="120" autocomplete="email" inputmode="email" enterkeyhint="next">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="direccionCliente">Dirección de entrega</label>
+                    <input type="text" id="direccionCliente" name="direccion" required minlength="5" maxlength="120" autocomplete="street-address" placeholder="Calle 10 # 20-30, apto 301" enterkeyhint="next">
+                </div>
+                <div class="form-group">
+                    <label for="barrioCliente">Barrio</label>
+                    <input type="text" id="barrioCliente" name="barrio" required maxlength="60" autocomplete="address-level3" enterkeyhint="next">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="municipioCliente">Municipio</label>
+                <select id="municipioCliente" name="municipio" required autocomplete="address-level2">
+                    <option value="Medellín" selected>Medellín</option>
+                    <option value="Itagüí">Itagüí</option>
+                    <option value="Envigado">Envigado</option>
+                    <option value="Sabaneta">Sabaneta</option>
+                    <option value="Otro">Otro sector</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notasCliente">Notas para la entrega <span class="opcional">(opcional)</span></label>
+                <textarea id="notasCliente" name="notas" maxlength="250" placeholder="Ej. Tocar el timbre del portón blanco, llevar cambio de $50.000..."></textarea>
+            </div>
+
+            <div class="metodo-pago-fijo">💵 Pagas contraentrega, cuando recibas tu pedido</div>
+
+            <p class="mensaje-envio" id="mensajeEnvio" role="alert" hidden></p>
+
+            <button type="submit" class="btn-submit-order" id="btnEnviarPedido">Enviar pedido</button>
+
+            <div class="separador-o"><span>o si prefieres</span></div>
+
+            <button type="button" id="btnWhatsappCliente" class="btn-whatsapp">💬 Pedir por WhatsApp</button>
+        </form>
+    </main>
+
+    <div id="pantallaProcesandoPedido" role="status" aria-live="polite">
+        <div class="procesando-card">
+            <div class="procesando-spinner" aria-hidden="true">❄️</div>
+            <p class="procesando-titulo">Enviando tu pedido...</p>
+            <p class="procesando-texto" id="procesandoTexto">No cierres ni recargues la página.</p>
+        </div>
+    </div>
+
+    <main id="pantallaConfirmacionFinal" tabindex="-1">
+        <div class="confirmacion-icono" aria-hidden="true">✅</div>
+        <h1 class="confirmacion-titulo">¡Pedido recibido!</h1>
+        <p class="confirmacion-texto">
+            Gracias por tu compra. Muy pronto nos comunicaremos contigo para coordinar la entrega. ❄️
+        </p>
+        <p class="confirmacion-ticket-label">Tu número de pedido</p>
+        <div class="confirmacion-ticket-num" id="ticketFinalMostrado"></div>
+        <div class="confirmacion-acciones">
+            <a href="#" class="btn-whatsapp" id="linkWhatsappConfirmacion" target="_blank" rel="noopener">💬 ¿Dudas? Escríbenos</a>
+            <a href="../index.html" class="btn-volver">← Volver al inicio</a>
+        </div>
+    </main>
+
+    <script src="../tienda.js"></script>
+    <script src="checkout.js"></script>
+</body>
+</html>

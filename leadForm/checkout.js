@@ -1,0 +1,294 @@
+// ==========================================================================
+// CHECKOUT — formulario de pedido
+// Depende de ../tienda.js (configuración + carrito), que se carga antes.
+//
+// Contrato con el backend (POST /api/pedidos): los nombres de los campos del
+// payload NO se pueden cambiar sin cambiar también bolis-backend.
+// ==========================================================================
+const TIEMPO_MAXIMO_ENVIO_MS = 70000; // el backend gratis puede tardar ~1 min en despertar
+const AVISO_SERVIDOR_LENTO_MS = 8000;
+
+let procesandoPedido = false;
+let docenas = Math.max(1, Tienda.leerDocenas()); // se llega a pedir: mínimo 1 docena
+
+// Identifica ESTE intento de pedido. Si el envío falla y la persona reintenta
+// sin cambiar nada, viaja la misma clave y el backend no crea un duplicado.
+// Se renueva en cuanto cambia cualquier dato del pedido.
+let claveIdempotencia = null;
+
+const $ = (id) => document.getElementById(id);
+
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarCantidad();
+    inicializarValidaciones();
+    $('clientOrderForm').addEventListener('submit', enviarPedido);
+    $('clientOrderForm').addEventListener('input', () => { claveIdempotencia = null; });
+    $('btnWhatsappCliente').addEventListener('click', enviarPorWhatsApp);
+
+    // Despierta el backend mientras la persona llena el formulario
+    Tienda.despertarBackend();
+});
+
+// Avisa (diálogo nativo del navegador) si se intenta cerrar o recargar la
+// página mientras el pedido todavía se está enviando
+window.addEventListener('beforeunload', (event) => {
+    if (procesandoPedido) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+
+// ==========================================================================
+// CANTIDAD Y TOTALES
+// ==========================================================================
+function inicializarCantidad() {
+    const input = $('cantidadDocenas');
+    input.max = Tienda.MAX_DOCENAS;
+
+    $('btnMenos').addEventListener('click', () => fijarDocenas(docenas - 1));
+    $('btnMas').addEventListener('click', () => fijarDocenas(docenas + 1));
+    input.addEventListener('change', () => fijarDocenas(input.value));
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    });
+
+    fijarDocenas(docenas);
+}
+
+function fijarDocenas(valor) {
+    docenas = Tienda.guardarDocenas(Math.max(1, Tienda.limpiarCantidad(valor)));
+    claveIdempotencia = null;
+
+    const total = totalAPagar();
+    $('cantidadDocenas').value = docenas;
+    $('btnMenos').disabled = docenas <= 1;
+    $('btnMas').disabled = docenas >= Tienda.MAX_DOCENAS;
+    $('itemDetalle').textContent = `${docenas * Tienda.TIRAS_POR_DOCENA} tiras · ${Tienda.formatoCOP(Tienda.PRECIO_POR_DOCENA)} la docena`;
+    $('precioSubtotal').textContent = Tienda.formatoCOP(Tienda.subtotal(docenas));
+    $('precioDomicilio').textContent = Tienda.COSTO_DOMICILIO > 0 ? Tienda.formatoCOP(Tienda.COSTO_DOMICILIO) : 'Sin costo';
+    $('precioTotal').textContent = Tienda.formatoCOP(total);
+    $('btnEnviarPedido').textContent = `Enviar pedido · ${Tienda.formatoCOP(total)}`;
+}
+
+function totalAPagar() {
+    return Tienda.subtotal(docenas) + Tienda.COSTO_DOMICILIO;
+}
+
+// ==========================================================================
+// VALIDACIONES DEL FORMULARIO
+// ==========================================================================
+const RE_SOLO_LETRAS = /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ\s]+$/;
+
+function inicializarValidaciones() {
+    const nombre = $('nombreCliente');
+    const celular = $('celularCliente');
+
+    nombre.addEventListener('input', () => {
+        nombre.value = nombre.value.replace(/[^A-Za-zÁÉÍÓÚÜáéíóúüÑñ\s]/g, '');
+        nombre.setCustomValidity('');
+    });
+
+    celular.addEventListener('input', () => {
+        celular.value = celular.value.replace(/\D/g, '').slice(0, 10);
+        celular.setCustomValidity('');
+    });
+}
+
+// Pone mensajes claros en español y deja que el navegador los muestre junto
+// al campo que falla. Devuelve true si todo el formulario es válido.
+function validarFormulario() {
+    const form = $('clientOrderForm');
+    const nombre = $('nombreCliente');
+    const celular = $('celularCliente');
+
+    const valorNombre = nombre.value.trim();
+    if (valorNombre.length < 2) {
+        nombre.setCustomValidity('Escribe tu nombre completo.');
+    } else if (!RE_SOLO_LETRAS.test(valorNombre)) {
+        nombre.setCustomValidity('El nombre solo puede contener letras y espacios.');
+    } else {
+        nombre.setCustomValidity('');
+    }
+
+    celular.setCustomValidity(/^\d{10}$/.test(celular.value) ? '' : 'El número de celular debe tener exactamente 10 dígitos.');
+
+    if (form.checkValidity()) return true;
+    form.reportValidity();
+    return false;
+}
+
+function leerFormulario() {
+    const valor = (id) => $(id).value.trim();
+    return {
+        nombre: valor('nombreCliente'),
+        celular: valor('celularCliente'),
+        correo: valor('correoCliente'),
+        direccionCompleta: `${valor('direccionCliente')}, ${valor('barrioCliente')} (${valor('municipioCliente')})`,
+        notas: valor('notasCliente'),
+    };
+}
+
+// ==========================================================================
+// MENSAJES Y ESTADOS DE PANTALLA
+// ==========================================================================
+function mostrarMensaje(texto, tipo = 'error') {
+    const caja = $('mensajeEnvio');
+    caja.textContent = texto;
+    caja.className = `mensaje-envio mensaje-envio--${tipo}`;
+    caja.hidden = false;
+    caja.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function ocultarMensaje() {
+    $('mensajeEnvio').hidden = true;
+}
+
+let temporizadorServidorLento = null;
+
+function fijarProcesando(activo) {
+    procesandoPedido = activo;
+    $('pantallaProcesandoPedido').classList.toggle('visible', activo);
+    $('btnEnviarPedido').disabled = activo;
+    $('btnWhatsappCliente').disabled = activo;
+
+    clearTimeout(temporizadorServidorLento);
+    $('procesandoTexto').textContent = 'No cierres ni recargues la página.';
+    if (activo) {
+        temporizadorServidorLento = setTimeout(() => {
+            $('procesandoTexto').textContent = 'Estamos despertando el servidor, puede tardar hasta un minuto. No cierres la página.';
+        }, AVISO_SERVIDOR_LENTO_MS);
+    }
+}
+
+// Formato del ticket que ve el cliente: "N01 ddmmaa"
+function formatearTicket(numeroTicket) {
+    const hoy = new Date();
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const anio = String(hoy.getFullYear()).slice(-2);
+    return `N${String(numeroTicket).padStart(2, '0')} ${dia}${mes}${anio}`;
+}
+
+function mostrarConfirmacionFinal(ticket) {
+    $('checkoutWrapperCliente').hidden = true;
+    $('ticketFinalMostrado').textContent = ticket;
+    $('linkWhatsappConfirmacion').href = urlWhatsApp(`Hola Bolis, tengo una duda sobre mi pedido ${ticket}.`);
+
+    const pantalla = $('pantallaConfirmacionFinal');
+    pantalla.classList.add('visible');
+    window.scrollTo(0, 0);
+    pantalla.focus();
+}
+
+// ==========================================================================
+// ENVÍO AL BACKEND
+// ==========================================================================
+function nuevaClaveIdempotencia() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+async function enviarPedido(event) {
+    event.preventDefault();
+    if (procesandoPedido) return;
+    if (!validarFormulario()) return;
+
+    ocultarMensaje();
+    const datos = leerFormulario();
+    if (!claveIdempotencia) claveIdempotencia = nuevaClaveIdempotencia();
+
+    const pedidoPayload = {
+        nombre: datos.nombre,
+        telefono: datos.celular,
+        correo: datos.correo || null,
+        direccion: datos.direccionCompleta,
+        metodo_pago: 'Contraentrega',
+        tipo: 'cliente',
+        canal: 'formulario',
+        costo_envio: Tienda.COSTO_DOMICILIO,
+        notas: datos.notas || null,
+        campo_control: $('campoControlCliente').value,
+        idempotency_key: claveIdempotencia,
+        items: [{
+            sabor: Tienda.PRODUCTO_BACKEND,
+            cantidad: docenas,
+            // Informativo: el backend usa el precio de su propio catálogo.
+            precio_unitario: Tienda.PRECIO_POR_DOCENA,
+        }],
+    };
+
+    fijarProcesando(true);
+    const control = new AbortController();
+    const limite = setTimeout(() => control.abort(), TIEMPO_MAXIMO_ENVIO_MS);
+
+    try {
+        const response = await fetch(`${Tienda.API_BASE_URL}/api/pedidos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(pedidoPayload),
+            signal: control.signal,
+        });
+        const cuerpo = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+            Tienda.vaciar();
+            claveIdempotencia = null;
+            fijarProcesando(false);
+            mostrarConfirmacionFinal(formatearTicket(cuerpo.numero_ticket));
+            return;
+        }
+
+        fijarProcesando(false);
+        if (response.status === 400 && Array.isArray(cuerpo.errores)) {
+            mostrarMensaje(`Revisa tus datos: ${cuerpo.errores.join('; ')}.`);
+        } else if (response.status === 429) {
+            mostrarMensaje('Hiciste demasiados intentos seguidos. Espera unos minutos o envía tu pedido por WhatsApp.');
+        } else {
+            mostrarMensaje('No pudimos registrar tu pedido. Inténtalo de nuevo o envíalo por WhatsApp.');
+        }
+    } catch (error) {
+        fijarProcesando(false);
+        if (error.name === 'AbortError') {
+            mostrarMensaje('El servidor tardó demasiado en responder. Toca "Enviar pedido" otra vez (no se duplicará) o envíalo por WhatsApp.');
+        } else {
+            mostrarMensaje('No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo, o envía tu pedido por WhatsApp.');
+        }
+    } finally {
+        clearTimeout(limite);
+    }
+}
+
+// ==========================================================================
+// RESPALDO: PEDIDO POR WHATSAPP
+// ==========================================================================
+function urlWhatsApp(mensaje) {
+    return `https://wa.me/${Tienda.WHATSAPP_NEGOCIO}?text=${encodeURIComponent(mensaje)}`;
+}
+
+function enviarPorWhatsApp() {
+    if (procesandoPedido) return;
+    if (!validarFormulario()) return;
+
+    const datos = leerFormulario();
+    const mensaje =
+        `¡Hola Bolis! Quiero hacer un pedido: ❄️\n\n` +
+        `👤 Cliente: ${datos.nombre}\n` +
+        `📞 Celular: ${datos.celular}\n` +
+        (datos.correo ? `📩 Correo: ${datos.correo}\n` : '') +
+        `📍 Dirección: ${datos.direccionCompleta}\n` +
+        `💳 Método de pago: Contraentrega\n\n` +
+        `📦 Pedido: ${Tienda.nombreProducto(docenas)} (${docenas} ${docenas === 1 ? 'docena' : 'docenas'})\n` +
+        `💰 Total a pagar: ${Tienda.formatoCOP(totalAPagar())}\n\n` +
+        `📝 Notas para la entrega: ${datos.notas || 'Ninguna'}`;
+
+    const url = urlWhatsApp(mensaje);
+    // Si el navegador bloquea la ventana nueva, se abre en esta misma pestaña
+    const ventana = window.open(url, '_blank');
+    if (ventana) ventana.opener = null;
+    else window.location.href = url;
+
+    // No se muestra la pantalla de confirmación: no sabemos si la persona
+    // realmente tocó "Enviar" dentro de WhatsApp.
+    mostrarMensaje('Se abrió WhatsApp con tu pedido. Toca "Enviar" dentro del chat para completarlo.', 'info');
+}
