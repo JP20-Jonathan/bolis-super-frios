@@ -1,0 +1,621 @@
+/*
+  BOLIS SÚPER FRÍOS — estilos del checkout (leadForm/checkout.html)
+  Pensado primero para móvil: una columna, campos grandes, botón claro.
+*/
+
+:root {
+    --fondo-oscuro: #040812;
+    --panel: rgba(6, 14, 28, 0.88);
+    --texto: #ffffff;
+    --texto-suave: #c7d5e6;
+    --accent: #00f0ff;
+    --accent-gradient: linear-gradient(135deg, #00f0ff 0%, #0072ff 100%);
+    --borde-campo: rgba(255, 255, 255, 0.22);
+    --color-whatsapp: #25d366;
+    --color-error: #ff6b8a;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--fondo-oscuro);
+    color: var(--texto);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 0 1rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Íconos: los dibujos están al inicio de checkout.html (bloque "sprite-iconos") */
+.sprite-iconos {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.icono {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    vertical-align: -0.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* El atributo hidden debe ganar siempre, aunque el elemento tenga display propio */
+[hidden] {
+    display: none !important;
+}
+
+/* Honeypot anti-bot: invisible para personas (fuera de pantalla, no
+   display:none/visibility:hidden, que algunos bots sí detectan y evitan). */
+.honeypot-field {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+}
+
+/* FONDO — la misma imagen única del home, con un velo más oscuro porque
+   aquí lo importante es leer y escribir cómodo */
+.fondo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    /* Imagen de fábrica; tienda.js la cambia si subieron otra desde el panel */
+    --fondo-img: url("../img/fondo-navidad-escritorio.webp");
+    background-color: var(--fondo-oscuro);
+    background-image:
+        linear-gradient(180deg, rgba(4, 8, 18, 0.72) 0%, rgba(4, 8, 18, 0.6) 45%, rgba(4, 8, 18, 0.8) 100%),
+        var(--fondo-img);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+    .fondo {
+        --fondo-img: url("../img/fondo-navidad-movil.webp");
+    }
+}
+
+/* ==========================================================================
+   BARRA SUPERIOR
+   ========================================================================== */
+.barra-superior {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 0.9rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.barra-logo {
+    height: 34px;
+    width: auto;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-decoration: none;
+    background: rgba(4, 8, 18, 0.6);
+    border: 1.5px solid rgba(0, 240, 255, 0.5);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+}
+
+.btn-volver:hover {
+    background: rgba(0, 240, 255, 0.18);
+}
+
+/* ==========================================================================
+   TARJETA PRINCIPAL
+   ========================================================================== */
+.checkout-wrapper,
+#pantallaConfirmacionFinal {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--panel);
+    border: 1.5px solid rgba(0, 240, 255, 0.45);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.header-checkout {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.header-checkout h1 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.3rem;
+}
+
+.header-checkout p {
+    color: var(--texto-suave);
+    font-size: 0.98rem;
+}
+
+/* ==========================================================================
+   RESUMEN DEL PEDIDO
+   ========================================================================== */
+.order-summary-box {
+    margin-bottom: 1.6rem;
+    padding: 1.1rem;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+}
+
+.item-carrito {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.item-info-nombre {
+    font-weight: 700;
+}
+
+.item-info-detalle {
+    font-size: 0.88rem;
+    color: var(--texto-suave);
+}
+
+.item-controles-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-qty-mini {
+    width: 44px;
+    height: 44px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.btn-qty-mini:hover:not(:disabled) {
+    background: rgba(0, 240, 255, 0.22);
+    border-color: var(--accent);
+}
+
+.btn-qty-mini:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.qty-input-mini {
+    width: 56px;
+    height: 44px;
+    padding: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-align: center;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.qty-input-mini::-webkit-inner-spin-button,
+.qty-input-mini::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.precio-resumen-box {
+    margin-top: 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.precio-linea {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    font-size: 0.95rem;
+    color: var(--texto-suave);
+}
+
+.precio-linea.total {
+    margin-top: 6px;
+    padding-top: 10px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #ffffff;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.precio-linea.total span:last-child {
+    color: var(--accent);
+}
+
+/* ==========================================================================
+   FORMULARIO
+   Los campos usan 16px o más: con menos, iPhone hace zoom al tocarlos.
+   ========================================================================== */
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.opcional {
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--borde-campo);
+    border-radius: 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group select {
+    color-scheme: dark;
+}
+
+.form-group ::placeholder {
+    color: #8ea0b8;
+    opacity: 1;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.25);
+}
+
+.form-group textarea {
+    height: 92px;
+    resize: vertical;
+}
+
+.recordar-datos {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.recordar-datos input {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.metodo-pago-fijo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 12px;
+}
+
+.mensaje-envio {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+}
+
+.mensaje-envio--error {
+    color: #ffe3ea;
+    background: rgba(255, 60, 100, 0.16);
+    border: 1px solid var(--color-error);
+}
+
+.mensaje-envio--info {
+    color: #e3fff0;
+    background: rgba(37, 211, 102, 0.14);
+    border: 1px solid var(--color-whatsapp);
+}
+
+.btn-submit-order,
+.btn-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.08rem;
+    font-weight: 900;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-submit-order {
+    text-transform: uppercase;
+    color: #021018;
+    background: var(--accent-gradient);
+    border: none;
+    box-shadow: 0 6px 22px rgba(0, 220, 255, 0.35);
+}
+
+.btn-submit-order:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0, 220, 255, 0.55);
+}
+
+.btn-whatsapp {
+    color: #ffffff;
+    background: rgba(37, 211, 102, 0.14);
+    border: 1.5px solid var(--color-whatsapp);
+}
+
+.btn-whatsapp:hover:not(:disabled) {
+    background: rgba(37, 211, 102, 0.28);
+}
+
+.btn-submit-order:disabled,
+.btn-whatsapp:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.separador-o {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    color: var(--texto-suave);
+}
+
+.separador-o::before,
+.separador-o::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* ==========================================================================
+   PANTALLA DE "ENVIANDO" — bloquea la pantalla mientras responde el backend
+   ========================================================================== */
+#pantallaProcesandoPedido {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(2, 6, 14, 0.85);
+}
+
+#pantallaProcesandoPedido.visible {
+    display: flex;
+}
+
+.procesando-card {
+    width: 100%;
+    max-width: 360px;
+    padding: 2rem 1.6rem;
+    text-align: center;
+    background: rgba(8, 18, 32, 0.98);
+    border: 2px solid var(--accent);
+    border-radius: 22px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+}
+
+.procesando-spinner {
+    display: inline-flex;
+    margin-bottom: 0.8rem;
+    font-size: 2.6rem;
+    color: var(--accent);
+    animation: girarCopo 1.6s linear infinite;
+}
+
+@keyframes girarCopo {
+    to { transform: rotate(360deg); }
+}
+
+.procesando-titulo {
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.procesando-texto {
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   PANTALLA DE CONFIRMACIÓN FINAL
+   ========================================================================== */
+#pantallaConfirmacionFinal {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+#pantallaConfirmacionFinal.visible {
+    display: block;
+}
+
+#pantallaConfirmacionFinal:focus {
+    outline: none;
+}
+
+.confirmacion-icono {
+    font-size: 3.4rem;
+    line-height: 1;
+    margin-bottom: 0.8rem;
+    color: #3ddc84;
+}
+
+.confirmacion-titulo {
+    margin-bottom: 0.6rem;
+    font-size: 1.7rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.confirmacion-texto {
+    margin-bottom: 1.4rem;
+    color: var(--texto-suave);
+}
+
+.confirmacion-ticket-label {
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--texto-suave);
+}
+
+.confirmacion-ticket-num {
+    display: inline-block;
+    margin-bottom: 1.6rem;
+    padding: 0.6rem 1.6rem;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+}
+
+.confirmacion-acciones {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+/* ==========================================================================
+   MÓVIL
+   ========================================================================== */
+@media (max-width: 520px) {
+    body {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .checkout-wrapper,
+    #pantallaConfirmacionFinal {
+        padding: 1.4rem 1.1rem;
+        border-radius: 20px;
+    }
+
+    .header-checkout h1 {
+        font-size: 1.5rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}

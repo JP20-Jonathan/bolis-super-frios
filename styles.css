@@ -1,73 +1,35 @@
-/* 
-  ╔════════════════════════════════════════════════════════════════════════╗
-  ║           SUPER FRÍO - SISTEMA DE DISEÑO COMPLETO                      ║
-  ║                                                                        ║
-  ║  Este CSS controla toda la experiencia visual del sitio de helados.   ║
-  ║  - Aurora boreal animada de fondo                                      ║
-  ║  - 5 niveles de congelamiento progresivo (frost levels)               ║
-  ║  - Efectos interactivos en botones y sabores                          ║
-  ║  - Notificaciones (toasts) animadas                                   ║
-  ╚════════════════════════════════════════════════════════════════════════╝
+/*
+  BOLIS SÚPER FRÍOS — estilos del home (index.html)
 
-  📖 ÍNDICE RÁPIDO DE SECCIONES:
-  ─────────────────────────────
-  1. Variables Globales (línea ~31)    - Todos los colores y gradientes
-  2. Fondos Animados (línea ~82)       - Aurora y ventisca
-  3. Niveles de Scroll (línea ~288)    - 5 niveles de congelamiento
-  5. Header (línea ~388)               - Barra navegación superior
-  6. Hero (línea ~443)                 - Bienvenida con logo BOLIS
-  7. Catálogo (línea ~562) 
-  7.5 Menú hamburguesa (línea ~573)           - Sabores interactivos
-  8. Combo Pack (línea ~690)           - Oferta principal
-  9. Toasts (línea ~873)               - Notificaciones
-  10. Frost Overlay (línea ~925)       - Capas de congelamiento ⚠️
-  11. Footer (línea ~1150)             - Pie de página
+  ÍNDICE
+   1. Variables y base
+   2. Fondo (imagen única + escarcha + nieve)
+   3. Header y navegación
+   4. Botones compartidos
+   6. Hero (logo BOLIS)
+   7. Sabores (paquete fijo + scroll por sabor)
+   8. Compra (combo, cantidad, "Pedir ahora")
+   9. Footer
+  10. Barra de compra fija (móvil)
+  11. Cristales de esquina
+  12. Movimiento reducido
 
-  🔧 CÓMO USAR ESTE ARCHIVO:
-  ────────────────────────
-  • Busca con Ctrl+F el nombre de la sección que quieres cambiar
-  • Lee el comentario de la sección (dice qué puedes/no puedes cambiar)
-  • Haz cambios pequeños
-  • Recarga la página (F5) para ver resultados
-  • Si algo se rompe: Ctrl+Z para deshacer
-
-  ⚠️ SECCIONES CRÍTICAS (NO MODIFICAR):
-  ──────────────────────────────────────
-  • clip-path de cristales (define las formas)
-  • animation-duration en niveles (5 están sincronizados)
-  • position/transform de overlays (pueden esconder cosas)
-  
-  ✅ SEGURO PARA MODIFICAR:
-  ───────────────────────
-  • Variables de color (--color-*)
-  • Opacidad y blur
-  • Padding y margin
-  • Font-size
+  Reglas de rendimiento que este archivo respeta (no romperlas):
+   - Nada a pantalla completa se anima con blur, filter ni background-position.
+   - Las animaciones infinitas solo tocan transform u opacity.
+   - Todo el diseño se piensa primero para móvil (360px) y se amplía después.
 */
 
 /* ==========================================================================
-   SECCIÓN 1: VARIABLES GLOBALES - Define todos los colores y gradientes
-   ========================================================================== 
-   
-   Aquí están TODOS los colores que usa el sitio. Si quieres cambiar algo,
-   busca la variable aquí. Las variables con -- se usan en todo el CSS.
-   
-   EJEMPLO: Cambiar el cian a verde
-   --color-cian: #00ff00  (en lugar de #00f0ff)
-   Resultado: TODO lo que usa cian cambia automáticamente a verde
-*/
+   1. VARIABLES Y BASE
+   ========================================================================== */
 :root {
-    --bg-start: #040812;
-    --bg-end: #09101f;
-    --text-main: #ffffff;
-    --text-muted: #94a3b8;
-    --card-bg: rgba(255, 255, 255, 0.03);
-    --card-border: rgba(255, 255, 255, 0.1);
-    --shadow-color: rgba(0, 0, 0, 0.8);
-    --accent-glow: rgba(0, 240, 255, 0.4);
-    --scroll-progress: 0;
-    --scroll-bg: #040812;
-    /* Colores primarios */
+    --fondo-oscuro: #040812;
+    --panel: rgba(6, 14, 28, 0.82);
+    --panel-borde: rgba(0, 240, 255, 0.28);
+    --texto: #ffffff;
+    --texto-suave: #c7d5e6;
+
     --color-cian: #00f0ff;
     --color-azul-oscuro: #0072ff;
     --color-fucsia: #f5006a;
@@ -75,254 +37,198 @@
     --color-naranja: #ff8800;
     --color-azul-claro: #00b0ff;
     --color-azul-profundo: #004b99;
-    --color-púrpura: #8a2be2;
-    --color-gris-pizarra: #475569;
-    /* Gradientes reutilizables */
+    --color-whatsapp: #25d366;
+
     --grad-cian-azul: linear-gradient(135deg, var(--color-cian) 0%, var(--color-azul-oscuro) 100%);
     --grad-amarillo-naranja: linear-gradient(135deg, var(--color-amarillo) 0%, var(--color-naranja) 100%);
     --grad-titulo-azul: linear-gradient(180deg, #ffffff 0%, #a6f2ff 35%, var(--color-azul-claro) 70%, var(--color-azul-profundo) 100%);
-    /* Sombras y efectos */
-    --shadow-glow-cian: drop-shadow(0 0 12px rgba(0, 240, 255, 0.3));
-    --shadow-glow-cian-lg: drop-shadow(0 0 15px rgba(0, 240, 255, 0.35));
+
+    --fuente-titulos: 'Arial Black', Impact, system-ui, sans-serif;
+
+    --header-h: 72px;
+    --barra-h: 0px; /* alto de la barra de compra fija; solo existe en móvil */
 }
 
-body.arctic-mode {
-    --bg-start: #072130;
-    --bg-end: #0f3a4d;
-    --text-main: #0b2533;
-    --text-muted: #244657;
-    --card-bg: rgba(255, 255, 255, 0.35);
-    --card-border: rgba(255, 255, 255, 0.5);
-    --shadow-color: rgba(12, 66, 87, 0.3);
-    --accent-glow: rgba(255, 0, 106, 0.4);
-}
-
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'system-ui', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
-    background: linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
-    background-color: var(--scroll-bg);
-    color: var(--text-main);
-    overflow-x: hidden;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--fondo-oscuro);
+    color: var(--texto);
+    line-height: 1.5;
     min-height: 100vh;
-    transition: background 1s ease, background-color 0.6s ease, color 0.5s ease;
-    position: relative;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
 }
 
-
-/* ==========================================================================
-   SECCIÓN 2: FONDOS ANIMADOS - Aurora boreal + ventisca
-   ========================================================================== 
-   
-   body::before = Aurora boreal (esos círculos de luz azul y rosa que se mueven)
-   .blizzard-environment = Ventisca (partículas sutiles moviéndose)
-   
-   Estos efectos corren FIJOS en la pantalla y no interfieren con el contenido.
-*/
-
-/* AURORA BOREAL DE FONDO */
-body::before{
-
-    content:'';
-
-    position:fixed;
-
-    inset:0;
-
-    background:
-
-        radial-gradient(
-            circle at 20% 30%,
-            rgba(180,220,255,.10),
-            transparent 40%
-        ),
-
-        radial-gradient(
-            circle at 80% 65%,
-            rgba(210,240,255,.06),
-            transparent 55%
-        ),
-
-        radial-gradient(
-            circle at 50% 5%,
-            rgba(255,255,255,.05),
-            transparent 60%
-        );
-
-    pointer-events:none;
-
-    z-index:0;
-
-    animation:auroraDanza 16s ease-in-out infinite alternate;
-
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
 }
 
-@keyframes auroraDanza {
-    0% { transform: scale(1) translate(0, 0); opacity: 0.7; }
-    50% { transform: scale(1.15) translate(2%, -3%); opacity: 0.9; }
-    100% { transform: scale(1) translate(-1%, 4%); opacity: 0.7; }
+button,
+input {
+    font: inherit;
 }
 
-.page-container {
-    width: 100%;
-    min-width: 360px;
-    position: relative;
-    z-index: 2;
+:focus-visible {
+    outline: 3px solid var(--color-cian);
+    outline-offset: 3px;
 }
 
-/* VENTISCA AMBIENTAL CONTINUA */
-.blizzard-environment {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'><circle cx='20' cy='40' r='1.5' fill='%23fff' opacity='0.3'/><circle cx='120' cy='180' r='2' fill='%23fff' opacity='0.5'/><circle cx='280' cy='90' r='1' fill='%23fff' opacity='0.2'/><circle cx='340' cy='320' r='2.5' fill='%23fff' opacity='0.4'/></svg>");
-    animation: ventiscaMovimiento 8s linear infinite;
-}
-
-@keyframes ventiscaMovimiento {
-    0% { background-position: 0px 0px; }
-    100% { background-position: 400px 400px; }
-}
-
-.floaties-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 4;
+/* Íconos: los dibujos están al inicio de index.html (bloque "sprite-iconos").
+   Heredan el color del texto y escalan con el tamaño de letra del elemento
+   que los contiene. */
+.sprite-iconos {
+    position: absolute;
+    width: 0;
+    height: 0;
     overflow: hidden;
 }
 
-@keyframes caerCopoHelado {
-    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
-    50% { transform: translateY(45vh) translateX(25px) rotate(180deg); }
-    100% { transform: translateY(110vh) translateX(-10px) rotate(360deg); }
+.icono {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    vertical-align: -0.25em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.page-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+/* ==========================================================================
+   2. FONDO — una sola imagen fija, con un velo oscuro para que el texto
+      blanco y los colores de la marca siempre se lean.
+   ========================================================================== */
+.fondo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* lvh = alto con la barra del navegador escondida: así la imagen no
+       cambia de tamaño (ni "salta") cuando esa barra aparece o desaparece */
+    height: 100vh;
+    height: 100lvh;
+    z-index: -3;
+    pointer-events: none;
+    /* Imagen de fábrica (la horizontal; en móvil se cambia más abajo). Si
+       desde el panel suben otra, tienda.js cambia esta variable cuando la
+       nueva ya terminó de descargar. */
+    --fondo-img: url("img/fondo-navidad-escritorio.webp");
+    background-color: var(--fondo-oscuro);
+    /* Velo oscuro encima de la foto, para que el texto blanco siempre se lea */
+    background-image:
+        linear-gradient(180deg, rgba(4, 8, 18, 0.5) 0%, rgba(4, 8, 18, 0.38) 45%, rgba(4, 8, 18, 0.6) 100%),
+        var(--fondo-img);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+    .fondo {
+        --fondo-img: url("img/fondo-navidad-movil.webp");
+    }
+}
+
+/* Escarcha en los bordes: logica.js sube su opacidad a medida que se baja */
+.escarcha {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -2;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(140, 215, 255, 0.26) 100%);
+    box-shadow: inset 0 0 70px rgba(190, 235, 255, 0.28);
+    will-change: opacity;
+}
+
+.nieve {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
 }
 
 .copo-nieve {
     position: absolute;
-    top: -50px;
-    pointer-events: none;
-    user-select: none;
-    z-index: 50;
-    animation-iteration-count: infinite;
-    animation-timing-function: linear;
+    top: -3rem;
+    fill: none;
+    stroke: #dff4ff;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: caerCopo linear infinite;
+    will-change: transform;
 }
 
-
-
-
-
-
-
-
+@keyframes caerCopo {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50%  { transform: translate3d(22px, 55vh, 0) rotate(180deg); }
+    100% { transform: translate3d(-10px, 112vh, 0) rotate(360deg); }
+}
 
 /* ==========================================================================
-   SECCIÓN 4: HEADER Y NAVEGACIÓN
-   ========================================================================== 
-   
-   EXPLICACIÓN: Barra fija en la parte superior con logo y navegación.
-   
-   QUÉ HAY:
-   - Logo de la marca (imagen)
-   - Enlaces de navegación
-   - Botón carrito
-   
-   CARACTERÍSTICAS:
-   - Fondo semi-transparente con blur
-   - Pegado en z-index: 1000 (siempre encima)
-   - Cambios de color en modo arctic-mode
-   
-   SI QUIERES CAMBIAR:
-   ✅ Padding: padding: 1.5rem 2rem (espaciado interno)
-   ✅ Color hover: color: var(--color-cian) (en nav-links a:hover)
-   ✅ Tamaño logo: height: 42px (en logo-mini-img)
-*/
-
-/* ──────────────────────────
-   HEADER DE NAVEGACIÓN
-   ────────────────────────── */
+   3. HEADER Y NAVEGACIÓN
+   ========================================================================== */
 .main-header {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
+    height: var(--header-h);
     z-index: 1000;
-    padding: 1.5rem 2rem;
-    background: rgba(4, 8, 18, 0.85);
-    backdrop-filter: blur(8px);
+    padding: 0 1.5rem;
+    background: rgba(4, 8, 18, 0.94);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    transition: background 0.4s ease;
-}
-
-body.arctic-mode .main-header {
-    background: rgba(7, 33, 48, 0.85);
 }
 
 .header-container {
     max-width: 1200px;
+    height: 100%;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    position: relative;
 }
 
-.logo-mini {
-    font-weight: 950;
-    font-size: 1.5rem;
-    color: #ffffff;
-    text-decoration: none;
-    letter-spacing: 2px;
-}
-
-/* ==========================================================================
-   ESTILOS PARA LOGOS EN IMAGEN (HEADER Y FOOTER)
-   ========================================================================== */
-
-/* Contenedor del Header */
 .logo-mini-container {
     display: inline-flex;
     align-items: center;
-    text-decoration: none;
 }
 
-/* Tamaño controlado para la barra de navegación */
 .logo-mini-img {
-    height: 42px;
+    height: 40px;
     width: auto;
-    object-fit: contain;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-
-/* Efecto interactivo al pasar el mouse en el header */
-.logo-mini-container:hover .logo-mini-img {
-    transform: scale(1.08) rotate(-2deg);
-}
-
-/* Contenedor del Footer */
-.logo-footer-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 1.5rem auto;
-    width: 100%;
-}
-
-/* Tamaño controlado para el cierre de página */
-.logo-footer-img {
-    height: 55px;
-    width: auto;
-    object-fit: contain;
-    filter: var(--shadow-glow-cian-lg) drop-shadow(0 6px 12px rgba(0,0,0,0.7));
-}
-
-
 
 .nav-links {
     display: flex;
@@ -330,73 +236,212 @@ body.arctic-mode .main-header {
 }
 
 .nav-links a {
-    color: #94a3b8;
+    color: var(--texto-suave);
     text-decoration: none;
     font-weight: 700;
     font-size: 0.95rem;
     text-transform: uppercase;
-    transition: color 0.3s, transform 0.3s;
+    transition: color 0.2s;
 }
 
 .nav-links a:hover {
     color: var(--color-cian);
-    transform: translateY(-2px);
-}
-
-body.arctic-mode .nav-links a:hover {
-    color: var(--color-cian);
 }
 
 .cart-icon {
-    font-size: 1.2rem;
-    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-decoration: none;
     background: rgba(255, 255, 255, 0.1);
-    padding: 0.5rem 1rem;
+    border: 1.5px solid transparent;
     border-radius: 12px;
-    color: white;
-    border: none;
-    font-family: inherit;
+    transition: background 0.2s, border-color 0.2s;
 }
 
+.cart-icon.cart-active {
+    background: rgba(0, 200, 255, 0.15);
+    border-color: rgba(0, 220, 255, 0.55);
+}
+
+.cart-icon.cart-active .cart-count {
+    color: var(--color-cian);
+}
+
+#menu-hamburguesa {
+    display: none;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+#menu-hamburguesa.menu-abierto {
+    color: var(--color-cian);
+    border-color: var(--color-cian);
+}
+
+#menu-hamburguesa .icono-cerrar,
+#menu-hamburguesa.menu-abierto .icono-menu {
+    display: none;
+}
+
+#menu-hamburguesa.menu-abierto .icono-cerrar {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    :root {
+        --header-h: 64px;
+        --barra-h: 72px;
+    }
+
+    .main-header {
+        padding: 0 1rem;
+    }
+
+    .logo-mini-img {
+        height: 34px;
+    }
+
+    .cart-icon {
+        margin-left: auto;
+    }
+
+    #menu-hamburguesa {
+        display: flex;
+    }
+
+    /* El menú pasa a ser un panel desplegable bajo el header */
+    .nav-links {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        gap: 0;
+        padding: 0.4rem 0;
+        background: rgba(4, 8, 18, 0.98);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .nav-links.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .nav-links a {
+        padding: 1rem 1.5rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-links a:last-child {
+        border-bottom: none;
+    }
+}
 
 /* ==========================================================================
-   SECCIÓN 5: HERO - BIENVENIDA CON LOGO BOLIS
-   ========================================================================== 
-   
-   EXPLICACIÓN: Primera sección que ves al cargar. Logo grande + descripción.
-   
-   QUÉ HAY:
-   - Logo BOLIS (5 letras con colores: B=fucsia, O=amarillo, L=azul, I=fucsia, S=amarillo)
-   - Tag "SUPER FRÍOS"
-   - Descripción
-   - Botón de descenso
-   - 6 gotas decorativas animadas
-   
-   CARACTERÍSTICAS:
-   - Altura 100vh (ocupa toda la pantalla)
-   - Cada letra tiene sombra 3D
-   - Las gotas flotan y desaparecen
-   - Textos con gradientes
-   
-   SI QUIERES CAMBIAR:
-   ✅ Tamaño del logo: font-size: clamp(5.5rem, 16vw, 10rem)
-   ✅ Colores de letras: .letra-b { color: #f5006a } (etc)
-   ✅ Tamaño gotas: --size: 42px (en .gotera-1, etc)
-   ❌ NO toques text-stroke o text-shadow (3D)
-   ❌ NO toques transforms de letras (rotación)
-*/
+   4. BOTONES COMPARTIDOS
+   ========================================================================== */
+.btn-principal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0.9rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: #021018;
+    background: var(--grad-cian-azul);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 200, 255, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
 
-/* HERO BIENVENIDA */
+.btn-principal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 220, 255, 0.55);
+}
+
+.btn-principal:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0.9rem 1.6rem;
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+    color: #ffffff;
+    background: rgba(4, 8, 18, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-principal,
+.btn-secundario {
+    gap: 0.5rem;
+}
+
+.btn-secundario--whatsapp {
+    border-color: var(--color-whatsapp);
+}
+
+.btn-secundario--whatsapp:hover {
+    border-color: var(--color-whatsapp);
+    color: #ffffff;
+    background: rgba(37, 211, 102, 0.22);
+}
+
+.btn-secundario:hover {
+    border-color: var(--color-cian);
+    color: var(--color-cian);
+}
+
+/* ==========================================================================
+   6. HERO — logo BOLIS
+      Los colores y la inclinación de cada letra son parte de la marca.
+   ========================================================================== */
 .hero-welcome-section {
-    height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    padding: 2rem;
-    position: relative;
-    z-index: 10;
+    /* Es lo primero que se ve: ocupa la pantalla y deja libre el header fijo */
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 2rem) 1.25rem 4rem;
 }
 
 .logo-bolis-container {
@@ -404,32 +449,31 @@ body.arctic-mode .nav-links a:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 3rem 5rem;
-    margin-bottom: 0.2rem;
+    padding: 2.5rem 4.5rem;
+    font-weight: normal;
 }
 
-/* COLORES ORIGINALES FIJOS REQUERIDOS */
 .letra-bolis {
-    font-size: clamp(5.5rem, 16vw, 10rem);
+    display: inline-block;
+    position: relative;
+    z-index: 2;
+    font-family: var(--fuente-titulos);
+    font-size: clamp(4.4rem, 16vw, 10rem);
     font-weight: 900;
-    font-family: 'Arial Black', 'Impact', sans-serif;
     text-transform: uppercase;
     line-height: 0.75;
     letter-spacing: -6px;
-    position: relative;
-    z-index: 5;
-    -webkit-text-stroke: 5px #fff;
+    -webkit-text-stroke: 5px #ffffff;
     paint-order: stroke fill;
-    filter: drop-shadow(0 14px 0px #000000) drop-shadow(-4px 4px 0px #000000) drop-shadow(0 25px 20px rgba(0,0,0,0.6));
-    display: inline-block;
+    filter: drop-shadow(0 14px 0 #000000) drop-shadow(-4px 4px 0 #000000) drop-shadow(0 25px 20px rgba(0, 0, 0, 0.6));
     transform: rotate(calc(var(--rotation) * 1deg)) translateY(calc(var(--y-offset) * 1px));
 }
 
-.letra-b { color: #f5006a; --rotation: -6; --y-offset: 8; text-shadow: inset -6px -15px 0px #99003d, inset 4px 6px 0px rgba(255,255,255,0.4); }
-.letra-o { color: #ffbf00; --rotation: 4; --y-offset: -8; text-shadow: inset -6px -15px 0px #cc8500, inset 4px 6px 0px rgba(255,255,255,0.4); }
-.letra-l { color: #00b0ff; --rotation: -4; --y-offset: 4; text-shadow: inset -6px -15px 0px #0073b3, inset 4px 6px 0px rgba(255,255,255,0.4); }
-.letra-i { color: #f5006a; --rotation: 5; --y-offset: -12; text-shadow: inset -3px -15px 0px #99003d, inset 3px 6px 0px rgba(255,255,255,0.4); }
-.letra-s { color: #ffbf00; --rotation: -3; --y-offset: 14; text-shadow: inset -6px -15px 0px #cc8500, inset 4px 6px 0px rgba(255,255,255,0.4); }
+.letra-b { color: var(--color-fucsia); --rotation: -6; --y-offset: 8; }
+.letra-o { color: var(--color-amarillo); --rotation: 4;  --y-offset: -8; }
+.letra-l { color: var(--color-azul-claro); --rotation: -4; --y-offset: 4; }
+.letra-i { color: var(--color-fucsia); --rotation: 5;  --y-offset: -12; }
+.letra-s { color: var(--color-amarillo); --rotation: -3; --y-offset: 14; }
 
 .gotera-splash {
     position: absolute;
@@ -437,1045 +481,880 @@ body.arctic-mode .nav-links a:hover {
     height: var(--size);
     background-repeat: no-repeat;
     background-size: contain;
-    z-index: 2;
-    filter: drop-shadow(-2px 4px 0px #000) drop-shadow(0px 4px 0px #000);
+    z-index: 1;
     animation: flotarGotera 3.5s ease-in-out infinite alternate;
 }
 
-.gotera-fucsia { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%23f5006a'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
-.gotera-amarilla { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%23ffbf00'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
-.gotera-azul { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%2300b0ff'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
+.gotera-fucsia   { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%23f5006a' stroke='black' stroke-width='2'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
+.gotera-amarilla { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%23ffbf00' stroke='black' stroke-width='2'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
+.gotera-azul     { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 50'><path d='M15,0 C25,15 30,30 30,40 A15,15 0 0,1 0,40 C0,30 5,15 15,0 Z' fill='%2300b0ff' stroke='black' stroke-width='2'/><circle cx='10' cy='32' r='3' fill='white' opacity='0.7'/></svg>"); }
 
-.gotera-1 { --size: 42px; top: 15%; left: 4%; transform: rotate(-50deg); }
-.gotera-2 { --size: 55px; top: 32%; left: 0%; transform: rotate(-25deg); }
-.gotera-3 { --size: 30px; top: 68%; left: 5%; transform: rotate(40deg); }
-.gotera-4 { --size: 50px; top: 10%; right: 4%; transform: rotate(50deg); }
-.gotera-5 { --size: 35px; top: 38%; right: 1%; transform: rotate(20deg); }
-.gotera-6 { --size: 45px; top: 62%; right: 6%; transform: rotate(-35deg); }
+.gotera-1 { --size: 42px; top: 15%; left: 4%; }
+.gotera-2 { --size: 55px; top: 32%; left: 0; animation-delay: -1.2s; }
+.gotera-3 { --size: 30px; top: 68%; left: 5%; animation-delay: -2.1s; }
+.gotera-4 { --size: 50px; top: 10%; right: 4%; animation-delay: -0.6s; }
+.gotera-5 { --size: 35px; top: 38%; right: 1%; animation-delay: -1.8s; }
+.gotera-6 { --size: 45px; top: 62%; right: 6%; animation-delay: -2.7s; }
 
 @keyframes flotarGotera {
-    0% { transform: translateY(0); }
+    0%   { transform: translateY(0); }
     100% { transform: translateY(-8px) scale(1.06); }
 }
 
-.wrapper-subtítulos {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: -5px;
-    margin-bottom: 3rem;
-    z-index: 15;
-}
-
 .tag-super-frios {
-    background: linear-gradient(135deg, rgba(140, 235, 255, 0.85) 0%, rgba(30, 160, 240, 0.75) 50%, rgba(0, 90, 190, 0.9) 100%);
-    color: #ffffff;
-    font-size: clamp(1.6rem, 4.2vw, 2.8rem);
-    font-weight: 950;
-    font-family: 'Arial Black', Impact, sans-serif;
-    padding: 0.5rem 4rem;
+    position: relative;
+    z-index: 3;
+    margin-top: -5px;
+    margin-bottom: 2rem;
+    padding: 0.5rem 3.5rem;
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.3rem, 4.2vw, 2.8rem);
+    font-weight: 900;
     text-transform: uppercase;
-    transform: rotate(-2.5deg);
+    letter-spacing: 2px;
+    white-space: nowrap;
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(140, 235, 255, 0.9) 0%, rgba(30, 160, 240, 0.85) 50%, rgba(0, 90, 190, 0.95) 100%);
     border: 4px solid rgba(255, 255, 255, 0.9);
     border-radius: 6px;
-    box-shadow: 0 8px 20px rgba(0, 180, 255, 0.4), inset 0 4px 0px rgba(255,255,255,0.7), 0 12px 0px #041a30;
-    letter-spacing: 2px;
+    box-shadow: 0 8px 20px rgba(0, 180, 255, 0.4), inset 0 4px 0 rgba(255, 255, 255, 0.7), 0 12px 0 #041a30;
+    text-shadow: 0 2px 0 rgba(0, 40, 90, 0.6);
+    transform: rotate(-2.5deg);
 }
 
 .hero-desc {
-    font-size: 1.1rem;
-    max-width: 550px;
-    line-height: 1.6;
-    opacity: 0.85;
-    margin-bottom: 2.5rem;
+    max-width: 560px;
+    margin-bottom: 2rem;
+    font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+    font-weight: 500;
+    color: #eaf6ff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
-.btn-descenso {
-    background: var(--grad-cian-azul);
-    color: #000000;
-    border: none;
-    padding: 1rem 2.5rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-    border-radius: 50px;
-    cursor: pointer;
-    box-shadow: 0 0 25px rgba(0, 212, 255, 0.5);
-    text-decoration: none;
+.hero-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
 }
 
+@media (max-width: 640px) {
+    .hero-welcome-section {
+        padding: calc(var(--header-h) + 1.5rem) 1rem 3rem;
+    }
 
+    .logo-bolis-container {
+        padding: 2rem 2.2rem;
+    }
+
+    .letra-bolis {
+        font-size: clamp(4rem, 21vw, 6rem);
+        letter-spacing: -5px;
+        -webkit-text-stroke-width: 4px;
+        filter: drop-shadow(0 10px 0 #000000) drop-shadow(-3px 3px 0 #000000);
+    }
+
+    .gotera-1 { --size: 30px; }
+    .gotera-2 { --size: 38px; }
+    .gotera-3 { --size: 22px; }
+    .gotera-4 { --size: 34px; }
+    .gotera-5 { --size: 26px; }
+    .gotera-6 { --size: 30px; }
+
+    .tag-super-frios {
+        padding: 0.4rem 1.6rem;
+        border-width: 3px;
+        box-shadow: 0 6px 16px rgba(0, 180, 255, 0.4), inset 0 3px 0 rgba(255, 255, 255, 0.7), 0 8px 0 #041a30;
+    }
+
+    .hero-acciones {
+        width: 100%;
+        max-width: 360px;
+        flex-direction: column;
+    }
+}
 
 /* ==========================================================================
-   SECCIÓN 6: CATÁLOGO DE SABORES
-   ========================================================================== 
-   
-   EXPLICACIÓN: Sección con imagen del combo de sabores y tooltips interactivos.
-   
-   QUÉ HAY:
-   - Título de sección
-   - Imagen grande del paquete horizontal (con 5 sabores)
-   - 5 zonas invisibles (hotspots) sobre cada sabor
-   - Al pasar mouse = aparece tooltip con información del sabor
-   
-   SABORES (con sus colores):
-   - Champagne (fucsia)
-   - Chicle (azul)
-   - Coco (gris)
-   - Mantecado (amarillo)
-   - Banana (púrpura)
-   
-   CARACTERÍSTICAS:
-   - Aparece con fade-in cuando scrolleas
-   - Tooltip se posiciona encima del cursor
-   - Cada sabor tiene hover color único
-   
-   SI QUIERES CAMBIAR:
-   ✅ Tamaño zona interactive: Cambiar width/height en .zona-sabor-hover
-   ✅ Colores hover: En los .color-* (champagne, chicle, etc)
-   ✅ Descripción sabores: En index.html (no aquí en CSS)
-   ❌ NO toques position absolute/inset (ubicación de hotspots)
-*/
+   7. SABORES — el paquete queda fijo (sticky) mientras el scroll recorre el
+      riel; logica.js activa un sabor por cada tramo del riel.
 
-/* ==========================================================================
-   SECCIÓN CATÁLOGO — ELIMINADO EL CUADRO BÁSICO DE LA CARD
+      Alto del riel = pantalla + recorrido. A más alto, más scroll por sabor.
    ========================================================================== */
-.sabores-section {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 6rem 2rem 2rem 2rem;
+.paquete-scroll-pin {
     position: relative;
-    z-index: 10;
+    height: 260vh;
+    height: 260svh;
+}
+
+.paquete-pin-inner {
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h) - var(--barra-h));
+    height: calc(100svh - var(--header-h) - var(--barra-h));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.7rem, 2vh, 1.4rem);
+    padding: 0.75rem 1rem;
     text-align: center;
-    opacity: 0;
-    transform: translateY(50px);
-    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175,0.885,0.32,1.2);
-}
-
-.sabores-section.seccion-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-
-/* Agrego la indicación de tocar los sabores */
-
-.sabores-indicacion {
-    display: inline-block;
-    margin: 0 auto 1rem auto;
-    padding: 0.55rem 0.95rem;
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    color: #ffffff;
-    font-size: 0.92rem;
-    backdrop-filter: blur(6px);
-}
-
-.section-header-tag {
-    font-size: clamp(1.1rem, 2vw, 1.5rem);
-    text-transform: uppercase;
-    letter-spacing: 5px;
-    font-weight: 950;
-    font-family: 'Arial Black', Impact, sans-serif;
-    margin-bottom: 0.5rem;
-    background: linear-gradient(180deg, #ffffff 0%, var(--color-cian) 40%, var(--color-fucsia) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    /* Los bolis que esperan su turno están desplazados a los lados: se
+       recortan aquí para que no ensanchen la página */
+    overflow-x: clip;
 }
 
 .section-main-title {
-    font-size: clamp(2.8rem, 6vw, 4.5rem);
-    font-weight: 950;
-    font-family: 'Arial Black', Impact, sans-serif;
-    margin-bottom: 5rem;
-    letter-spacing: -2px;
+    font-family: var(--fuente-titulos);
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1px;
     text-transform: uppercase;
     background: var(--grad-titulo-azul);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.9);
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.9);
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
 }
 
-/* Eliminados bordes, fondos rígidos y desenfoques rígidos de recuadro */
-.banner-interactivo-container {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 1rem;
-    backdrop-filter: none;
+/* El color del sabor (--c) lo pone logica.js desde la configuración. Al
+   registrarlo como color, el resplandor cambia de un sabor al otro con una
+   transición suave en vez de saltar. */
+@property --c {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #00f0ff;
 }
 
-.banner-interactivo-title {
-    font-size: 1.6rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
-    color: #ffffff;
-    text-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
-}
-
-.paquete-instruccion-sabores {
-    display: block;
-    width: min(100%, 560px);
-    margin: 1rem auto 0 auto;
-    text-align: center;
-    color: #000000;
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.5;
-    opacity: 0.95;
-    text-shadow: 0 0 10px rgba(0, 240, 255, 0.16);
-    padding: 0.4rem 0.75rem;
-    border: 1px solid rgba(0, 240, 255, 0.22);
-    border-radius: 999px;
-    background: rgba(0, 240, 255, 0.08);
-    backdrop-filter: blur(4px);
-}
-
-.paquete-horizontal-wrapper {
+/* ESCENARIO DEL BOLI — un mini boli grande por sabor, apilados en el mismo
+   lugar. Solo se ve el activo: el anterior sale hacia la izquierda, el
+   siguiente entra desde la derecha y queda flotando. Todo con transform y
+   opacity, para que sea fluido en celulares.
+   El tamaño se limita también por el alto de la pantalla, para que el bloque
+   fijo quepa entero en pantallas bajitas. */
+.boli-escenario {
     position: relative;
-    display: inline-block;
-    width: 100%;
-    max-width: 800px;
-    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.6));
+    width: min(64vw, 340px, 32vh);
+    width: min(64vw, 340px, 32svh);
+    aspect-ratio: 1;
+    transition: --c 0.5s ease;
 }
 
-.paquete-horizontal-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    transition: transform 0.5s ease;
-}
-
-.paquete-horizontal-wrapper:hover .paquete-horizontal-img {
-    transform: scale(1.02);
-}
-
-.zona-sabor-hover {
+.boli-resplandor {
     position: absolute;
-    cursor: pointer;
-    z-index: 10;
-    border-radius: 8px;
-    transition: background 0.3s;
-}
-
-.tooltip-sabor-popup {
-    position: absolute;
-    bottom: 110%;
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: rgba(4, 8, 18, 0.95);
-    border: 1px solid rgba(0, 240, 255, 0.3);
-    padding: 1rem;
-    border-radius: 12px;
-    width: 220px;
-    opacity: 0;
+    inset: -18%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, transparent 65%);
+    opacity: 0.75;
     pointer-events: none;
-    transition: opacity 0.3s, transform 0.3s;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 }
 
-.zona-sabor-hover:hover .tooltip-sabor-popup {
+.boli {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateX(45%) scale(0.6) rotate(14deg);
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.boli.pasado {
+    transform: translateX(-45%) scale(0.6) rotate(-14deg);
+}
+
+.boli.activo {
     opacity: 1;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0);
+    transform: none;
 }
 
-.tooltip-badge-sabor {
-    display: block;
+.boli img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+}
+
+.boli.activo img,
+.boli.activo .boli-tinte {
+    animation: boliFlota 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes boliFlota {
+    from { transform: translateY(-7px) rotate(-2.5deg); }
+    to   { transform: translateY(7px) rotate(2.5deg); }
+}
+
+/* Sabor sin imagen propia: la imagen neutra (coco) con su color encima.
+   La máscara usa la misma imagen para no pintar fuera del boli. */
+.boli-tinte {
+    position: absolute;
+    inset: 0;
+    background: var(--c);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+    -webkit-mask: url("img/boli-coco.webp") center / 100% 100% no-repeat;
+    mask: url("img/boli-coco.webp") center / 100% 100% no-repeat;
+}
+
+.chip-sabor {
+    --c: #00f0ff;
+}
+
+.sabores-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 640px;
+}
+
+.chip-sabor {
+    min-height: 44px;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.95rem;
     font-weight: 800;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 6px;
-    text-align: center;
-}
-
-.color-banana { background: var(--color-fucsia); color: white; }
-.color-chicle { background: var(--color-azul-claro); color: white; }
-.color-coco { background: #94a3b8; color: black; }
-.color-mantecado { background: var(--color-amarillo); color: black; }
-.color-champagne { background: var(--color-púrpura); color: white; }
-
-
-.tooltip-desc-sabor {
-    font-size: 0.85rem;
-    line-height: 1.4;
     color: #ffffff;
+    background: rgba(4, 8, 18, 0.7);
+    border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.zona-sabor-hover[data-sabor="champagne"]:hover { background: rgba(255,0,127,0.12); }
-.zona-sabor-hover[data-sabor="chicle"]:hover { background: rgba(0,153,255,0.12); }
-.zona-sabor-hover[data-sabor="coco"]:hover { background: rgba(200,200,200,0.10); }
-.zona-sabor-hover[data-sabor="mantecado"]:hover { background: rgba(255,200,0,0.12); }
-.zona-sabor-hover[data-sabor="banana"]:hover { background: rgba(138,43,226,0.12); }
+.chip-sabor.activo {
+    color: #04101c;
+    background: var(--c);
+    border-color: var(--c);
+    transform: scale(1.06);
+}
 
+/* Las 5 descripciones ocupan la MISMA celda: la caja siempre mide lo que
+   la más larga y no hay saltos de diseño al cambiar de sabor */
+.sabores-descripciones {
+    display: grid;
+    width: 100%;
+    max-width: 540px;
+    padding: 0.9rem 1.2rem;
+    background: rgba(4, 8, 18, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+}
 
+.sabor-desc {
+    grid-area: 1 / 1;
+    align-self: center;
+    font-size: clamp(0.98rem, 2.4vw, 1.1rem);
+    line-height: 1.45;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.sabor-desc.activo {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sabores-pista {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--texto-suave);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 768px) {
+    .paquete-scroll-pin {
+        height: 240vh;
+        height: 240svh;
+    }
+
+    .chip-sabor {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Pantallas bajitas: se va quitando lo prescindible para que el bloque
+   fijo siempre quepa entero entre el header y la barra de compra */
+@media (max-height: 640px) {
+    .sabores-pista {
+        display: none;
+    }
+
+    .boli-escenario {
+        width: min(52vw, 26vh);
+        width: min(52vw, 26svh);
+    }
+}
+
+@media (max-height: 520px) {
+    .paquete-pin-inner .section-main-title {
+        display: none;
+    }
+
+    .boli-escenario {
+        width: min(50vw, 44vh);
+    }
+}
 
 /* ==========================================================================
-   SECCIÓN 7: COMBO PACK - OFERTA ESPECIAL
-   ========================================================================== 
-   
-   EXPLICACIÓN: Sección de venta con producto destacado, precio animado y botón compra.
-   
-   QUÉ HAY:
-   - Contenedor con borde cian
-   - Badge de precio animado (arriba derecha)
-   - Lado izquierdo: Información + controles cantidad + botón
-   - Lado derecho: Visualización del producto (imágenes)
-   
-   CARACTERÍSTICAS:
-   - Grid de 2 columnas (info | visual)
-   - Precio rota y escala en animación
-   - Botón con efecto cristalino en hover
-   - Controles + y - para cantidad
-   
-   SI QUIERES CAMBIAR:
-   ✅ Precio: En .combo-price-badge { font-size: 2.5rem }
-   ✅ Tamaño botón: padding: 1rem 2rem
-   ✅ Color borde: border: 3px solid var(--color-cian)
-   ✅ Grid columns: grid-template-columns: 1.2fr 1fr (proporción)
-   ❌ NO toques position absolute del badge (posición precio)
-   ❌ NO toques transform-origin del precio (punto de rotación)
-*/
-
-/* SECCIÓN COMBO PACK */
+   8. COMPRA — combo, cantidad y "Pedir ahora"
+   ========================================================================== */
 .combo-pack-section {
-    max-width: 1200px;
-    margin: 4rem auto 8rem auto;
-    padding: 0 2rem;
-    position: relative;
-    z-index: 10;
-    opacity: 0;
-    transform: translateX(-40px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
-}
-
-.combo-pack-section.seccion-visible {
-    opacity: 1;
-    transform: translateX(0);
+    max-width: 1100px;
+    margin: 3rem auto 5rem;
+    padding: 0 1.25rem;
+    /* Al llegar por un enlace (#comprar) deja a la vista la etiqueta del
+       precio, que sobresale por encima de la tarjeta */
+    scroll-margin-top: 44px;
 }
 
 .combo-ice-container {
-    background: rgba(255, 255, 255, 0.008);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    border-radius: 32px;
-    padding: 3.5rem;
-    backdrop-filter: blur(1.5px) saturate(120%);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.05);
     position: relative;
+    padding: 3rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-borde);
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 40px rgba(140, 215, 255, 0.08);
 }
 
 .combo-price-badge {
     position: absolute;
-    top: -25px;
-    right: 40px;
-    background: var(--grad-amarillo-naranja);
-    color: #000000;
-    font-family: 'Arial Black', Impact, sans-serif;
-    font-size: 2.5rem;
+    top: -24px;
+    right: 32px;
+    padding: 0.3rem 1.6rem;
+    font-family: var(--fuente-titulos);
+    font-size: 2.3rem;
     font-weight: 900;
-    padding: 0.4rem 2rem;
-    border-radius: 16px;
+    color: #000000;
+    background: var(--grad-amarillo-naranja);
     border: 4px solid #ffffff;
-    box-shadow: 0 12px 25px rgba(255, 191, 0, 0.4), 0 6px 0px #041a30;
+    border-radius: 16px;
+    box-shadow: 0 10px 22px rgba(255, 191, 0, 0.35), 0 6px 0 #041a30;
     transform: rotate(4deg);
-    z-index: 20;
+    animation: precioLatido 2.6s ease-in-out infinite;
 }
 
-.combo-price-animado {
-    animation: precioOferta 2.5s ease-in-out infinite;
-    transform-origin: center bottom;
+@keyframes precioLatido {
+    0%, 100% { transform: rotate(4deg) scale(1); }
+    50%      { transform: rotate(2deg) scale(1.06); }
 }
 
-@keyframes precioOferta {
-    0%, 100% { transform: rotate(8deg) scale(1.2); }
-    50% { transform: rotate(2deg) scale(1.05); box-shadow: 0 16px 35px rgba(255,191,0,0.6), 0 6px 0px #041a30; }
+.price-currency {
+    font-size: 1.3rem;
+    vertical-align: super;
+    margin-right: 2px;
 }
 
-.price-currency { font-size: 1.4rem; vertical-align: super; margin-right: 2px; }
-.combo-grid-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; }
-.combo-info-side { text-align: left; }
-.combo-tag { color: var(--color-cian); font-weight: 800; text-transform: uppercase; font-size: 0.95rem; margin-bottom: 0.5rem; display: inline-block;}
-.combo-main-title { font-size: 3.2rem; font-family: 'Arial Black', Impact, sans-serif; text-transform: uppercase; margin-bottom: 1.5rem;}
-.combo-description { font-size: 1.5rem; line-height: 1.6; margin-bottom: 2rem; }
-.combo-features-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2.5rem; }
-.feature-pill { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 0.6rem 1.2rem; border-radius: 12px; font-weight: 600;}
+.combo-grid-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-areas:
+        "info     visual"
+        "features visual"
+        "compra   visual";
+    gap: 1.5rem 3rem;
+    align-items: center;
+}
 
-/* CONTROLES DE CANTIDAD COMPACTOS */
-.quantity-controls {
+.combo-info-side     { grid-area: info; min-width: 0; }
+.combo-features-list { grid-area: features; min-width: 0; }
+.combo-visual-side   { grid-area: visual; min-width: 0; }
+.combo-compra        { grid-area: compra; min-width: 0; }
+
+.combo-tag {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-cian);
+}
+
+.combo-main-title {
+    margin-bottom: 0.9rem;
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.combo-description {
+    font-size: clamp(1.02rem, 2.2vw, 1.2rem);
+    color: var(--texto-suave);
+}
+
+.combo-features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    list-style: none;
+}
+
+.feature-pill .icono {
+    color: var(--color-cian);
+}
+
+.feature-pill {
     display: flex;
     align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+}
+
+.combo-visual-side {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Foto de la docena, enmarcada. Se muestra siempre entera y con su propia
+   forma (la dan los width/height del <img>), sea cuadrada, vertical o
+   horizontal: cambiar la foto no obliga a tocar este CSS. */
+.combo-img {
+    width: min(100%, 440px);
+    height: auto;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.combo-compra {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 1.2rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.combo-cantidad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
 }
 
+.combo-cantidad-label {
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .btn-qty {
-    background: rgba(255,255,255,0.1);
-    color: white;
-    border: 1px solid rgba(255,255,255,0.2);
-    width: 45px;
-    height: 45px;
-    font-size: 1.5rem;
-    font-weight: bold;
+    width: 48px;
+    height: 48px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 12px;
     cursor: pointer;
-    transition: background 0.2s;
-}
-.btn-qty:hover { background: rgba(0, 240, 255, 0.2); border-color: var(--color-cian); }
-
-.qty-display {
-    font-size: 1.6rem;
-    font-weight: 800;
-    min-width: 35px;
-    text-align: center;
-    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
 }
 
-.qty-input-edit {
-    width: 55px;
+.btn-qty:hover:not(:disabled) {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--color-cian);
+}
+
+.btn-qty:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.qty-input {
+    width: 72px;
+    height: 48px;
     font-size: 1.4rem;
     font-weight: 800;
     text-align: center;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid var(--color-cian);
-    border-radius: 8px;
     color: #ffffff;
-    padding: 2px 0;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    appearance: textfield;
+    -moz-appearance: textfield;
 }
 
-/* ==========================================================================
-   EFECTO HOVER DE CONGELAMIENTO CRISTALINO PARA EL BOTÓN AÑADIR
-   ========================================================================== */
-.btn-add-cart {
-    background: var(--grad-cian-azul);
-    color: #000000;
-    border: 2px solid transparent;
-    padding: 1rem 2rem;
-    font-size: 1.1rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    border-radius: 14px;
-    cursor: pointer;
-    box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3);
-    flex-grow: 1;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+.qty-input::-webkit-inner-spin-button,
+.qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
-.btn-add-cart:hover {
-    background: linear-gradient(135deg, #e0faff 0%, #a6f2ff 100%);
-    color: #04213d;
-    border-color: #ffffff;
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.85), inset 0 0 12px rgba(255, 255, 255, 1);
-}
-
-/* Destello reflectivo interno tipo carámbano al pasar el mouse */
-.btn-add-cart::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
-    transform: translateX(-100%) skewX(-20deg);
-    transition: none;
-}
-.btn-add-cart:hover::after {
-    transform: translateX(100%) skewX(-20deg);
-    transition: transform 0.6s ease;
-}
-
-.combo-visual-side { display: flex; justify-content: center; align-items: center; }
-.combo-preview-window { width: 100%; height: 480px; background: radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.08) 0%, transparent 70%); border-radius: 24px; position: relative; display: flex; justify-content: center; align-items: center; }
-.pack-composition-wrapper { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
-.mini-boli { position: absolute; max-height: 380px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.5)); transition: transform 0.5s;}
-.b-chicle    { transform: translateX(-40px) rotate(-10deg) scale(1.3); z-index: 2; }
-.combo-img-hover { transition: transform 0.4s ease; }
-.combo-img-hover:hover { transform: scale(1.1) rotate(5deg); }
-
-/* ==========================================================================
-   RESPONSIVE: LA IMAGEN DEL COMBO SE VA AL FONDO EN PANTALLAS PEQUEÑAS
-   PARA NO TAPAR EL TEXTO
-   ========================================================================== */
-@media (max-width: 768px) {
-    .combo-ice-container {
-        position: relative;
-        overflow: visible; /* deja ver el precio sobresaliente completo */
-        padding: 3.5rem 1.5rem 2.5rem 1.5rem;
-    }
-
-    /* El grid pasa a ser una columna simple donde podemos reordenar hijos sueltos */
-    .combo-grid-layout {
+.combo-total {
     display: flex;
-    flex-direction: column;
-    gap: 0.6rem; /* antes 1.5rem — achica el espacio general entre bloques */
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--texto-suave);
 }
 
-/* Le devolvemos aire a los bloques de arriba, ya que bajamos el gap global */
-.combo-tag         { margin-bottom: 0.4rem; }
-.combo-description { margin-top: 0.4rem; margin-bottom: 0.9rem; }
-
-/* Empuja el botón de cantidad un poco lejos de la imagen, ya que quedó muy junto */
-.quantity-controls { margin-top: 1rem; }
-
-    /* Truco clave: los hijos de combo-info-side se "sueltan" y pasan a ser
-       hijos directos del flex container, al mismo nivel que combo-visual-side */
-    .combo-info-side {
-        display: contents;
-    }
-
-    /* Orden explícito de cada bloque en la columna */
-    .combo-tag           { order: 1; }
-    .combo-main-title    { order: 2; }
-    .combo-description   { order: 3; }
-    .combo-features-list { order: 4; }
-
-    /* La imagen ahora vive AQUÍ, entre features y quantity-controls */
-    .combo-visual-side {
-        order: 5;
-        position: static;        /* ya no es absolute/fondo */
-        width: 100%;
-        height: 380px;
-        opacity: 1;               /* visible al 100%, ya no transparente */
-        pointer-events: auto;
-        border-radius: 20px;
-        overflow: hidden;         /* recorte propio, no afecta al precio */
-    }
-
-    .quantity-controls { order: 6; }
-
-    .combo-preview-window {
-        width: 100%;
-        height: 100%;
-    }
-
-    /* Ya no necesita desplazamiento especial: se centra normal dentro de su caja */
-    .combo-visual-side .b-chicle {
-        transform: scale(1.9);
-    }
-
-    .combo-main-title { font-size: 2.1rem; }
-    .combo-description { font-size: 1.05rem; }
-}
-
-/* ==========================================================================
-   SECCIÓN 8: TOASTS - NOTIFICACIONES EMERGENTES
-   ========================================================================== 
-   
-   EXPLICACIÓN: Mensajes que aparecen abajo a la derecha cuando:
-   - Agregas algo al carrito
-   - Ocurre un error
-   
-   QUÉ HAY:
-   - #toast-carrito: Para éxitos (borde cian)
-   - #toast-error: Para errores (borde rojo)
-   
-   CARACTERÍSTICAS:
-   - Position fixed (siempre visible)
-   - Animación slide-up (sube desde abajo)
-   - Desaparece automáticamente en JS
-   - Emoji animado (boli derritiéndose)
-   
-   CÓMO FUNCIONA:
-   1. JS agrega clase .toast-visible
-   2. CSS mueve transform: translateY(0)
-   3. Aparece con animación
-   4. JS quita la clase después de 3-4 segundos
-   
-   SI QUIERES CAMBIAR:
-   ✅ Posición: bottom: 30px, right: 30px
-   ✅ Tamaño: En .toast-inner { padding: 1.5rem }
-   ✅ Colores: border-color (cyan o rojo según tipo)
-   ❌ NO toques transform (movimiento)
-   ❌ Los !important aquí SÍ son necesarios (fuerza visibilidad)
-*/
-
-/* TOASTS DE SISTEMA */
-#toast-carrito, #toast-error {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 11000;
-    transform: translateY(40px);
-    opacity: 0;
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
-}
-.toast-visible { transform: translateY(0) !important; opacity: 1 !important; }
-.toast-inner { background: rgba(5, 14, 28, 0.96); border: 2px solid var(--color-cian); border-radius: 20px; padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; backdrop-filter: blur(15px); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
-.toast-inner--error { border-color: #ff0055; color: white; font-weight: 700; }
-.toast-emoji-scene { position: relative; width: 60px; height: 60px; }
-.boli-derritiendo { font-size: 2rem; animation: boliDerrite 1.5s ease-in-out infinite alternate; text-align: center; }
-@keyframes boliDerrite { 0% { transform: scaleY(1); } 100% { transform: scaleY(0.85) scaleX(1.1); } }
-.toast-texto strong { display: block; color: #fff; font-size: 1.05rem; }
-.toast-texto p { color: #94a3b8; font-size: 0.9rem; margin-top: 0.2rem; }
-.toast-btn-ir { background: var(--grad-cian-azul); border: none; padding: 0.6rem 1.2rem; border-radius: 10px; font-weight: 800; cursor: pointer; color: black; }
-.toast-cerrar { background: transparent; border: none; color: var(--color-gris-pizarra); cursor: pointer; font-size: 1.1rem; }
-
-
-
-/* ==========================================================================
-   SECCIÓN 9: FROST OVERLAY - CAPAS VISUALES DE CONGELAMIENTO ⚠️ COMPLEJO
-   ========================================================================== 
-   
-   EXPLICACIÓN: Sistema de capas que aparecen conforme scrolleas.
-   
-   ⚠️ ESTA ES LA SECCIÓN MÁS DELICADA - Los tiempos DEBEN estar sincronizados
-      con la sección 3 (niveles de cristales)
-   
-   QUÉ HAY:
-   - #frost-overlay: Contenedor fijo que cubre toda la pantalla
-   - .frost-borde: Bordes de hielo (arriba, abajo, izq, der)
-   - .frost-vignette: Oscurecimiento circular en bordes
-   - .frost-gotera: Líneas que caen como gotitas
-   
-   CÓMO FUNCIONA:
-   1. #frost-overlay tiene data-level="1" a "5" (via JS)
-   2. Cada nivel activa diferentes estilos
-   3. Nivel 1 = poco visible
-   4. Nivel 5 = ultra congelado
-   
-   SINCRONIZACIÓN CRÍTICA:
-   Los animation-duration de los cubos deben coincidir entre niveles:
-   - Nivel 1: 8s
-   - Nivel 2: 6s
-   - Nivel 3: 5s
-   - Nivel 4: 4s
-   - Nivel 5: 3.5s
-   
-   SI CAMBIAS UN TIEMPO = TODO SE DESINCRONIZA
-   
-   SI QUIERES CAMBIAR:
-   ✅ Opacidad de bordes: opacity: 0.15 → 0.3
-   ✅ Tamaño gotas: height: 40px → 60px
-   ✅ Colores vignette: rgba colors en background
-   ❌ NO toques animation-duration
-   ❌ NO toques animation-delay
-   ❌ NO toques position/inset
-*/
-
-/* ─────────────────────────────────────────
-   SISTEMA DE CAPAS DE CONGELAMIENTO (FROST OVERLAY)
-   ───────────────────────────────────────── */
-#frost-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9998;
-}
-
-.frost-borde {
-    position: absolute;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
-    opacity: 0;
-    transition: opacity 0.8s, transform 0.8s;
-}
-.frost-top    { top: 0; left: 0; width: 100%; height: 40px; transform: translateY(-100%); }
-.frost-bottom { bottom: 0; left: 0; width: 100%; height: 40px; transform: translateY(100%); background: linear-gradient(to top, rgba(255,255,255,0.4), transparent); }
-.frost-left   { top: 0; left: 0; width: 40px; height: 100%; transform: translateX(-100%); background: linear-gradient(to right, rgba(255,255,255,0.4), transparent); }
-.frost-right  { top: 0; right: 0; width: 40px; height: 100%; transform: translateX(100%); background: linear-gradient(to left, rgba(255,255,255,0.4), transparent); }
-
-.frost-vignette {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 1s ease;
-    pointer-events: none;
-}
-
-.frost-gotera {
-    position: absolute;
-    width: 3px;
-    height: 60px;
-    background: linear-gradient(to bottom, rgba(255,255,255,0.6), transparent);
-    opacity: 0;
-    transition: opacity 0.6s;
-}
-.frost-gotera-1 { left: 15%; top: 0; }
-.frost-gotera-2 { left: 45%; top: 0; }
-.frost-gotera-3 { left: 75%; top: 0; }
-.frost-gotera-4 { left: 90%; top: 0; }
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   CONTROL COMPORTAMIENTAL PROGRESIVO POR NIVELES DE SCROLL
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Nivel 1: Congelamiento leve - bordes y gotas sutiles */
-#frost-overlay[data-level="1"] .frost-borde { 
-    opacity: 0.15; 
-    transform: translate(0);
-}
-#frost-overlay[data-level="1"] .frost-vignette { 
-    opacity: 0.15; 
-    background: radial-gradient(circle, transparent 65%, rgba(0, 240, 255, 0.05) 100%);
-}
-#frost-overlay[data-level="1"] .frost-gotera { opacity: 0.2; height: 40px; }
-
-/* Nivel 2: Congelamiento moderado - efectos más visibles */
-#frost-overlay[data-level="2"] .frost-borde { 
-    opacity: 0.4; 
-    transform: translate(0);
-}
-#frost-overlay[data-level="2"] .frost-vignette { 
-    opacity: 0.25; 
-    background: radial-gradient(circle, transparent 55%, rgba(0, 240, 255, 0.12) 100%);
-}
-#frost-overlay[data-level="2"] .frost-gotera { opacity: 0.5; height: 70px; }
-#frost-overlay[data-level="2"] .frost-gotera-1, 
-#frost-overlay[data-level="2"] .frost-gotera-2,
-#frost-overlay[data-level="2"] .frost-gotera-3 { opacity: 0.6; }
-
-/* Nivel 3: Congelamiento avanzado - cristales prominentes */
-#frost-overlay[data-level="3"] .frost-borde { 
-    opacity: 0.65; 
-    transform: translate(0);
-    height: 50px;
-}
-#frost-overlay[data-level="3"] .frost-vignette { 
-    opacity: 0.45; 
-    background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 200, 255, 0.25) 100%);
-}
-#frost-overlay[data-level="3"] .frost-gotera { opacity: 0.85; height: 100px; }
-#frost-overlay[data-level="3"] .frost-gotera-1,
-#frost-overlay[data-level="3"] .frost-gotera-2,
-#frost-overlay[data-level="3"] .frost-gotera-3,
-#frost-overlay[data-level="3"] .frost-gotera-4 { opacity: 0.9; }
-
-/* Nivel 4: Máximo congelamiento - ya NO tapa la imagen del fondo */
-#frost-overlay[data-level="4"] .frost-borde { 
-    opacity: 0.5; 
-    transform: translate(0);
-    height: 70px;
-}
-#frost-overlay[data-level="4"] .frost-vignette { 
-    opacity: 0.25; 
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 180, 255, 0.2) 100%);
-    box-shadow: inset 0 0 40px rgba(0, 240, 255, 0.15);
-}
-#frost-overlay[data-level="4"] .frost-gotera { 
-    opacity: 0.95; 
-    width: 5px;
-    height: 140px; 
-    background: linear-gradient(to bottom, #a6f2ff, rgba(0, 240, 255, 0.5), transparent);
-}
-
-/* Nivel 5: Ultra congelamiento - ahora la imagen final se sigue viendo bien */
-#frost-overlay[data-level="5"] .frost-borde { 
-    opacity: 0.6; 
-    transform: translate(0);
-    height: 90px;
-    background: linear-gradient(to bottom, rgba(100, 220, 255, 0.4), rgba(0, 200, 255, 0.2), transparent);
-}
-#frost-overlay[data-level="5"] .frost-vignette { 
-    opacity: 0.35; 
-    background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 150, 255, 0.25) 100%);
-    box-shadow: inset 0 0 50px rgba(0, 240, 255, 0.2);
-}
-#frost-overlay[data-level="5"] .frost-gotera { 
-    opacity: 1; 
-    width: 6px;
-    height: 160px; 
-    background: linear-gradient(to bottom, #ffffff, #a6f2ff, rgba(0, 180, 255, 0.6), transparent);
-}
-
-/* ANIMACIÓN TRIDIMENSIONAL VIBRANTE PARA LOS CUBOS DE HIELO MUNDIALES */
- .frost-cubo {
-    position: absolute;
-    font-size: 3.2rem;
-    opacity: 0;
-    filter: drop-shadow(0 0 12px rgba(0,240,255,0.7));
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s;
-    transform-origin: center center;
-    animation: cuboCongelaPro 4.5s ease-in-out infinite alternate;
-}
-
-
-@keyframes cuboCongelaPro {
-    0% { transform: scale(1) rotate(0deg) translate3d(0,0,0); filter: drop-shadow(0 4px 10px rgba(0,240,255,0.5)) brightness(1); }
-    30% { transform: scale(1.12) rotate(8deg) translate3d(4px, -4px, 0); filter: drop-shadow(0 8px 20px rgba(0,240,255,0.85)) brightness(1.25); }
-    65% { transform: scale(0.92) rotate(-6deg) translate3d(-3px, 5px, 0); filter: drop-shadow(0 3px 8px rgba(0,240,255,0.4)) brightness(0.9); }
-    100% { transform: scale(1.05) rotate(3deg) translate3d(0,0,0); filter: drop-shadow(0 6px 14px rgba(0,240,255,0.65)) brightness(1.1); }
-}
-
-
-@keyframes tiritarHielo {
-    0% { transform: translate(0.5px, 0.5px) rotate(0.5deg); }
-    100% { transform: translate(-0.5px, -0.5px) rotate(-0.5deg); }
-}
-
-
-/* ==========================================================================
-   SECCIÓN 10: FOOTER - PIE DE PÁGINA
-   ========================================================================== 
-   
-   EXPLICACIÓN: Última sección al bajar. Información de contacto y links.
-   
-   QUÉ HAY:
-   - Contenedor principal (footer)
-   - Grid de columnas (info flexible)
-   - Logo de la marca
-   - Enlaces de redes sociales
-   - Información de dirección
-   - Mapa embebido
-   - Copyright
-   
-   CARACTERÍSTICAS:
-   - Fondo semi-transparente oscuro
-   - Borde superior cian sutil
-   - Grid responsive (se adapta a móvil)
-   - Logo con efecto glow
-   
-   SI QUIERES CAMBIAR:
-   ✅ Padding: padding: 3.8rem 2rem 2.8rem 2rem
-   ✅ Gap columnas: gap: 1.5rem
-   ✅ Altura mapa: height: 140px
-   ✅ Colores textos: color: #ffffff, opacity: 0.7
-   ❌ NO toques grid-template-columns (responsividad)
-   ❌ NO toques position/inset de elementos
-*/
-
-/* ==========================================================================
-   FOOTER OPTIMIZADO Y COMPACTO (MÁXIMO 40-45% DE ESPACIO)
-   ========================================================================== */
-footer { 
-    background: rgba(5, 9, 18, 0.05); 
-    backdrop-filter: blur(3px);
-    border-top: 1px solid rgba(0, 240, 255, 0.15); 
-    padding: 3.8rem 2rem 2.8rem 2rem;
-}
-
-.footer-grid { 
-    max-width: 1200px; 
-    margin: 0 auto; 
-    display: grid; 
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
-    gap: 1.5rem; /* Reducido de 3rem a 1.5rem */
-    margin-bottom: 1.5rem; 
-}
-
-.footer-col h4 { 
-    font-size: 1.3rem; 
-    font-weight: 900; 
-    margin-bottom: 0.8rem; 
-    color: #ffffff; 
-}
-
-.footer-col p { 
-    opacity: 0.7; 
-    font-size: 0.9rem; 
-    line-height: 1.5; 
-    color: #ffffff; 
-}
-
-.footer-col h5 { 
-    font-size: 1.05rem; 
-    font-weight: 800; 
-    margin-bottom: 0.8rem; /* Espaciado más corto */
-    color: var(--color-cian); 
-}
-
-.social-vertical-list { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 0.6rem; /* Links más juntos */
-}
-
-.social-link { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    color: #ffffff; 
-    text-decoration: none; 
-    font-weight: 600; 
-    font-size: 0.9rem;
-}
-
-.txt-direccion { 
-    color: #ffffff; 
-    font-size: 0.88rem; 
-    margin-bottom: 8px; 
-    line-height: 1.5;
-}
-
-.footer-acciones-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    align-items: start;
-    max-width: 360px;
-}
-
-.footer-action-card {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(0, 240, 255, 0.18);
-    border-radius: 14px;
-    padding: 0.85rem;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
-}
-
-.footer-action-title {
-    font-size: 0.95rem;
-    font-weight: 800;
+.combo-total strong {
+    font-size: 1.9rem;
+    font-weight: 900;
     color: var(--color-cian);
-    margin-bottom: 0.45rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    white-space: nowrap;
 }
 
-.footer-links-inline {
+.btn-pedir {
+    width: 100%;
+    min-height: 58px;
+    font-size: 1.15rem;
+}
+
+.combo-confianza {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.7rem;
+    justify-content: center;
+    gap: 0.4rem 1.2rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
 }
 
-.footer-pill-link {
+.combo-confianza span {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: 0.48rem 0.7rem;
-    border-radius: 999px;
-    background: rgba(0, 240, 255, 0.12);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.78rem;
-    font-weight: 700;
-    border: 1px solid rgba(0, 240, 255, 0.22);
-    transition: transform 0.2s ease, background 0.2s ease;
+    gap: 0.4rem;
 }
 
-.footer-pill-link:hover {
-    transform: translateY(-1px);
-    background: rgba(0, 240, 255, 0.2);
+@media (max-width: 768px) {
+    .combo-pack-section {
+        margin: 2rem auto 3rem;
+        padding: 0 0.9rem;
+    }
+
+    .combo-ice-container {
+        padding: 2.8rem 1.25rem 1.5rem;
+        border-radius: 22px;
+    }
+
+    .combo-price-badge {
+        top: -22px;
+        right: 16px;
+        padding: 0.2rem 1.1rem;
+        font-size: 1.8rem;
+        border-width: 3px;
+    }
+
+    /* En móvil el bloque de compra va ANTES que la lista de ventajas:
+       el botón queda lo más arriba posible */
+    .combo-grid-layout {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "info"
+            "visual"
+            "compra"
+            "features";
+        gap: 1.1rem;
+    }
+
+    .combo-img {
+        width: 100%;
+    }
 }
 
-.footer-pill-link--whatsapp {
-    background: rgba(37, 211, 102, 0.16);
-    border-color: rgba(37, 211, 102, 0.28);
+/* Teléfonos muy angostos (320-380px): controles un poco más compactos */
+@media (max-width: 380px) {
+    .combo-ice-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .combo-cantidad {
+        gap: 0.5rem;
+    }
+
+    .quantity-controls {
+        gap: 0.35rem;
+    }
+
+    .btn-qty {
+        width: 44px;
+        height: 44px;
+    }
+
+    .qty-input {
+        width: 56px;
+        height: 44px;
+    }
+
+    .combo-total strong {
+        font-size: 1.6rem;
+    }
 }
 
-.footer-pill-link--whatsapp:hover {
-    background: rgba(37, 211, 102, 0.24);
+/* Entrada suave de la tarjeta al llegar a ella. Solo en navegadores que
+   animan con el scroll sin JavaScript; en el resto se muestra tal cual. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .combo-ice-container {
+            animation: aparecerTarjeta linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 45%;
+        }
+    }
 }
 
-/* Caja de mapa reducida y más sutil */
-.map-box { 
-    border-radius: 12px; 
-    overflow: hidden; 
-    height: 140px; /* Bajó de 140px a 100px para ahorrar espacio */
-    border: 1px solid var(--card-border); 
-}
-
-.map-btn-link { 
-    background: #111625; 
-    width: 100%; 
-    height: 100%; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
-    font-size: 0.88rem; 
-    color: #ffffff; 
-    text-decoration: none; 
-    transition: background 0.3s;
-}
-
-.map-btn-link:hover {
-    background: #171f33;
-}
-
-.map-subtxt { 
-    font-size: 0.72rem; 
-    opacity: 0.6; 
-    margin-top: 2px; 
-}
-
-/* Copyright compacto al cierre */
-.footer-copyright {
-    width: 100%;
-    flex-basis: 100%;
-    text-align: center;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding-top: 1rem;
-    margin-top: 1rem;
-    font-size: 0.9rem;
-    opacity: 0.6;
-    color: #ffffff;
-}
-
-/* Logo del footer */
-.logo-footer-container {
-    display: block;
-    width: 100%;
-}
-
-.logo-footer-img {
-    height: 38px;
-    width: auto;
-    object-fit: contain;
-    filter: var(--shadow-glow-cian-lg);
+@keyframes aparecerTarjeta {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ==========================================================================
-   ALINEACIÓN DE LOGO Y DESCRIPCIÓN (ESTILO COLUMNA IZQUIERDA)
+   9. FOOTER — llamado final a comprar + datos de contacto y entregas
    ========================================================================== */
+.main-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 2rem;
+    padding: 0 1.5rem 1.5rem;
+    background: linear-gradient(180deg, rgba(6, 16, 32, 0.96) 0%, rgba(3, 7, 15, 0.99) 100%);
+    border-top: 1px solid rgba(200, 238, 255, 0.4);
+}
+
+/* Banco de nieve sobre el borde superior del footer */
+.main-footer::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    height: 26px;
+    pointer-events: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 26' preserveAspectRatio='none'><path d='M0 26 V16 Q40 2 90 12 Q150 24 210 10 Q270 -2 330 10 Q400 22 460 8 Q530 -4 600 14 V26Z' fill='%23dff4ff' fill-opacity='0.16'/><path d='M0 26 V20 Q60 10 120 18 Q200 28 280 16 Q360 6 440 18 Q520 28 600 18 V26Z' fill='%23061020' fill-opacity='0.96'/></svg>") center / 100% 100% no-repeat;
+}
+
+.footer-cta {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-cta-titulo {
+    font-family: var(--fuente-titulos);
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: var(--grad-titulo-azul);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.footer-cta-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 0 2rem;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2.5rem;
+}
 
 .branding-block {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 14px;
+}
+
+.logo-footer-img {
+    height: 44px;
+    width: auto;
 }
 
 .footer-description {
-    color: #ffffff;
-    opacity: 0.7;
-    font-size: 0.88rem;
+    max-width: 380px;
+    font-size: 0.95rem;
     line-height: 1.6;
-    margin: 0;
-    max-width: 320px;
+    color: var(--texto-suave);
 }
 
-@media (max-width: 900px) {
-    .footer-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .footer-col:last-child {
-        grid-column: 1 / -1;
-    }
+.footer-col h3 {
+    margin-bottom: 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-cian);
 }
 
-@media (max-width: 640px) {
+.footer-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.footer-link,
+.footer-dato {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    font-size: 0.95rem;
+    color: #ffffff;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.footer-link .icono,
+.footer-dato .icono {
+    color: var(--color-cian);
+}
+
+.footer-link:hover {
+    color: var(--color-cian);
+}
+
+.footer-dato {
+    color: var(--texto-suave);
+}
+
+.footer-copyright {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-arriba {
+    color: var(--texto-suave);
+}
+
+.footer-arriba:hover {
+    color: var(--color-cian);
+}
+
+@media (max-width: 768px) {
+    .main-footer {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .footer-cta {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        padding: 2rem 0;
+    }
+
+    .footer-cta-acciones {
+        flex-direction: column;
+    }
+
     .footer-grid {
         grid-template-columns: 1fr;
+        gap: 1.8rem;
+        padding: 2rem 0 1.5rem;
     }
 
-    .paquete-instruccion-sabores {
-        font-size: 0.9rem;
-        padding: 0 0.25rem;
+    .footer-copyright {
+        justify-content: center;
+        text-align: center;
     }
 }
 
 /* ==========================================================================
-   DIAMANTES DE ESQUINA — 4 cristales de hielo fijos
-   
-   Los 2 superiores (--tl y --tr) aparecen JUSTO DEBAJO del header,
-   asomando desde arriba hacia abajo. Top = altura del header (~72px).
-   Los 2 inferiores (--bl y --br) sobresalen desde las esquinas bajas.
-   
-   Tamaño: 110px (reducido del original 160px)
-   Color: azul hielo más oscuro, menos blanco, más parecido a la captura
+   10. BARRA DE COMPRA FIJA — solo móvil. logica.js le pone ".visible"
+       cuando no hay ningún otro botón de compra en pantalla.
    ========================================================================== */
+.barra-compra {
+    display: none;
+}
 
+@media (max-width: 768px) {
+    .barra-compra {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: var(--barra-h);
+        padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+        background: rgba(4, 8, 18, 0.97);
+        border-top: 1px solid var(--panel-borde);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+        transform: translateY(110%);
+        visibility: hidden;
+        transition: transform 0.25s ease, visibility 0.25s;
+    }
+
+    .barra-compra.visible {
+        transform: translateY(0);
+        visibility: visible;
+    }
+
+    .barra-compra-info {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+        min-width: 0;
+    }
+
+    .barra-compra-nombre {
+        font-size: 0.85rem;
+        color: var(--texto-suave);
+    }
+
+    .barra-compra-precio {
+        font-size: 1.3rem;
+        font-weight: 900;
+    }
+
+    .barra-compra .btn-principal {
+        min-height: 48px;
+        padding: 0.7rem 1.4rem;
+        font-size: 0.98rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+/* ==========================================================================
+   11. CRISTALES DE ESQUINA — decoración fija
+   ========================================================================== */
 .corner-diamonds-layer {
     position: fixed;
     inset: 0;
+    z-index: 3;
     pointer-events: none;
-    z-index: 999;           /* Debajo del header (z:1000) y del toast */
     overflow: hidden;
 }
 
@@ -1483,379 +1362,48 @@ footer {
     position: absolute;
     width: 110px;
     height: 110px;
-    pointer-events: none;
-
-    /* Piedra de hielo: translúcido, grisáceo-azul, como hielo congelado real */
     background: linear-gradient(
         135deg,
-        rgba(160, 200, 230, 0.22)  0%,
-        rgba(120, 175, 215, 0.28) 20%,
-        rgba(180, 220, 240, 0.18) 38%,
-        rgba(200, 230, 248, 0.14) 52%,
-        rgba(100, 160, 210, 0.24) 68%,
-        rgba(140, 190, 225, 0.20) 85%,
-        rgba(80,  140, 200, 0.26) 100%
+        rgba(160, 200, 230, 0.30) 0%,
+        rgba(120, 175, 215, 0.36) 20%,
+        rgba(200, 230, 248, 0.20) 50%,
+        rgba(100, 160, 210, 0.32) 70%,
+        rgba(80, 140, 200, 0.34) 100%
     );
-
-    clip-path: polygon(
-        50%  0%,
-        100% 38%,
-        82%  100%,
-        18%  100%,
-        0%   38%
-    );
-
-    filter: drop-shadow(0 0 8px rgba(140, 200, 240, 0.22))
-            drop-shadow(0 0 2px rgba(180, 220, 255, 0.15));
-
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    opacity: 0.6;
     animation: diamantePulso 5s ease-in-out infinite alternate;
 }
 
-/* Destello de luz que cruza el cristal */
-.corner-diamond::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        125deg,
-        transparent              32%,
-        rgba(220, 240, 255, 0.35) 48%,
-        transparent              64%
-    );
-    background-size: 200% 200%;
-    background-position: -200% -200%;
-    animation: destelloDiamante 7s ease-in-out infinite;
-    clip-path: inherit;
-}
-
-/* Reflejo estático suave */
-.corner-diamond::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-        ellipse at 30% 25%,
-        rgba(220, 240, 255, 0.22) 0%,
-        transparent 55%
-    );
-    clip-path: inherit;
-}
-
-/* ── POSICIONES ──
-   tl / tr: debajo del header (top: 62px = altura header - solapa del diamante)
-   bl / br: esquinas inferiores */
-.corner-diamond--tl {
-    top:  62px;
-    left: -28px;
-    transform: rotate(-12deg);
-    animation-delay: 0s;
-}
-.corner-diamond--tr {
-    top:  62px;
-    right: -28px;
-    transform: rotate(12deg);
-    animation-delay: 1.4s;
-}
-.corner-diamond--bl {
-    bottom: -28px;
-    left:   -28px;
-    transform: rotate(195deg);
-    animation-delay: 2.8s;
-}
-.corner-diamond--br {
-    bottom: -28px;
-    right:  -28px;
-    transform: rotate(165deg);
-    animation-delay: 0.7s;
-}
+.corner-diamond--tl { top: calc(var(--header-h) - 10px); left: -28px; rotate: -12deg; }
+.corner-diamond--tr { top: calc(var(--header-h) - 10px); right: -28px; rotate: 12deg; animation-delay: -1.4s; }
+.corner-diamond--bl { bottom: -28px; left: -28px; rotate: 195deg; animation-delay: -2.8s; }
+.corner-diamond--br { bottom: -28px; right: -28px; rotate: 165deg; animation-delay: -0.7s; }
 
 @keyframes diamantePulso {
-    0% {
-        filter: drop-shadow(0 0 5px rgba(160, 210, 240, 0.18))
-                drop-shadow(0 0 1px rgba(200, 230, 255, 0.12));
-        opacity: 0.55;
-    }
-    100% {
-        filter: drop-shadow(0 0 12px rgba(170, 215, 245, 0.35))
-                drop-shadow(0 0  5px rgba(210, 235, 255, 0.22));
-        opacity: 0.80;
-    }
+    from { opacity: 0.45; }
+    to   { opacity: 0.8; }
 }
 
-@keyframes destelloDiamante {
-    0%,  72% { background-position: -200% -200%; opacity: 0;   }
-    80%       { opacity: 0.9; }
-    90%       { background-position: 200% 200%;  opacity: 0.6; }
-    100%      { background-position: 200% 200%;  opacity: 0;   }
-}
-
-/* Responsive: más pequeños en móvil */
-@media (max-width: 600px) {
-    .corner-diamond          { width: 80px; height: 80px; }
-    .corner-diamond--tl      { top: 58px; left: -20px; }
-    .corner-diamond--tr      { top: 58px; right: -20px; }
-    .corner-diamond--bl      { bottom: -20px; left: -20px; }
-    .corner-diamond--br      { bottom: -20px; right: -20px; }
-}
-
-
-
-/* Botón hamburguesa — estilo propio, oculto en escritorio */
-#menu-hamburguesa{
-    display: none;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    color: #ffffff;
-    font-size: 1.4rem;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
-}
-
-#menu-hamburguesa:hover {
-    background: rgba(0, 240, 255, 0.15);
-    border-color: var(--color-cian);
-}
-
-/* Estado activo: icono girado sutilmente + acento cian */
-#menu-hamburguesa.menu-abierto {
-    color: var(--color-cian);
-    border-color: var(--color-cian);
-    transform: rotate(90deg);
-}
-
-/* Responsive: menú hamburguesa en móviles */
+/* En móvil la pantalla es angosta y los cristales tapan contenido: se quitan */
 @media (max-width: 768px) {
-
-    .header-container {
-        position: relative;
-    }
-
-    #menu-hamburguesa {
-        display: flex;
-    }
-
-    /* El menú ahora es un panel desplegable independiente,
-       no afecta el flex row del header */
-    .nav-links {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: calc(100% + 12px);
-        left: 0;
-        width: 100%;
-        gap: 0;
-        background: rgba(4, 8, 18, 0.95);
-        backdrop-filter: blur(6px);
-        border: 1px solid rgba(0, 240, 255, 0.15);
-        border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-        padding: 0.5rem 0;
-        z-index: 1500;
-
-        /* Oculto por defecto, pero animable (no display:none) */
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-12px);
-        pointer-events: none;
-        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
-    }
-
-    .nav-links.show {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-        pointer-events: auto;
-    }
-
-    .nav-links a {
-        width: 100%;
-        text-align: center;
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .nav-links a:last-child {
-        border-bottom: none;
-    }
-
-    .nav-links a:hover {
-        background: rgba(0, 240, 255, 0.08);
+    .corner-diamonds-layer {
+        display: none;
     }
 }
 
 /* ==========================================================================
-   CARRITO — Animación de "timbre / sonar" cuando tiene productos
-   
-   Al agregar un producto, el carrito hace:
-   1. cart-ring: vibración lateral rápida (como si sonara el timbre)
-   2. cart-active: estado persistente con brillo y badge pulsante
-   
-   La clase cart-ring la añade JS por 700ms y luego la quita.
-   La clase cart-active queda mientras haya productos.
+   12. MOVIMIENTO REDUCIDO — respeta la preferencia del sistema
    ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 
-/* Estado activo — hay productos en el carrito */
-#cartNavButton.cart-active {
-    background: rgba(0, 200, 255, 0.15);
-    border: 1.5px solid rgba(0, 220, 255, 0.50) !important;
-    box-shadow: 0 0 14px rgba(0, 200, 255, 0.30);
-    transition: background 0.4s ease, box-shadow 0.4s ease;
-    position: relative;
-}
-
-/* Punto indicador pulsante (badge rojo) */
-#cartNavButton.cart-active::after {
-    content: '';
-    position: absolute;
-    top:   6px;
-    right: 6px;
-    width:  9px;
-    height: 9px;
-    background: #f5006a;
-    border-radius: 50%;
-    border: 1.5px solid #040812;
-    animation: badgePulsa 1.4s ease-in-out infinite;
-}
-
-@keyframes badgePulsa {
-    0%, 100% { transform: scale(1);    box-shadow: 0 0 0   0 rgba(245,0,106,0.5); }
-    50%       { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(245,0,106,0);   }
-}
-
-/* Animación de timbre — vibración rápida como campana que suena */
-#cartNavButton.cart-ring {
-    animation: carritoTimbre 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
-}
-
-@keyframes carritoTimbre {
-    /* Inicio: quieto */
-    0%   { transform: rotate(0deg)    translateX(0); }
-    /* Oscilación de campana: gira desde el punto de suspensión (top center) */
-    8%   { transform: rotate(-18deg)  translateX(0); }
-    18%  { transform: rotate(16deg)   translateX(0); }
-    28%  { transform: rotate(-13deg)  translateX(0); }
-    38%  { transform: rotate(10deg)   translateX(0); }
-    48%  { transform: rotate(-7deg)   translateX(0); }
-    58%  { transform: rotate(5deg)    translateX(0); }
-    68%  { transform: rotate(-3deg)   translateX(0); }
-    80%  { transform: rotate(2deg)    translateX(0); }
-    90%  { transform: rotate(-1deg)   translateX(0); }
-    /* Fin: quieto */
-    100% { transform: rotate(0deg)    translateX(0); }
-}
-
-
-.social-link img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    vertical-align: middle;
-    margin-right: 8px;
-}
-
-
-
-.map-btn-link {
-    position: relative;
-    display: block;
-    border-radius: 12px;
-    overflow: hidden;
-    text-decoration: none;
-    cursor: pointer;
-}
-.map-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 0.6rem 1rem;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
-    display: flex;
-    flex-direction: column;
-    color: white;
-    font-size: 0.88rem;
-    border-radius: 0 0 12px 12px;
-}
-.map-subtxt {
-    font-size: 0.75rem;
-    opacity: 0.7;
-    margin-top: 2px;
-}
-
-
-
-
-
-
-
-
-#freezer-background{
-    position: fixed;
-    inset: 0;
-    z-index: -20;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.freezer-layer{
-    position: absolute;
-    inset: -4%; /* un poco más grande que el viewport para que el Ken Burns no deje bordes vacíos */
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    /* SIN background-attachment: fixed — el contenedor padre ya está fixed */
-    transition: opacity .8s ease, filter .8s ease, transform .6s ease-out;
-}
-
-.layer-a{ opacity: 1; z-index: 1;}
-.layer-b{ opacity: 0; z-index: 0; }
-
-@keyframes kenBurnsSutil {
-    0%   { transform: scale(1)     translate(0, 0); }
-    100% { transform: scale(1.035) translate(-1%, 1%); }
-}
-
-
-/* CAPAS DE FONDO */
-.bg-base, .bg-depth, .bg-frost-overlay, .bg-particles {
-position: fixed; inset: 0;
-width: 100%; height: 100%;
-pointer-events: none;
-z-index: -10;
-}
-
-.bg-depth{
-    z-index:-9;
-}
-
-.bg-frost-overlay{
-    z-index:-8;
-}
-
-.bg-particles{
-    z-index:-7;
-}
-
-.blizzard-environment{
-    z-index:-6;
-}
-
-/* CAPA 1: FONDO BASE (CONGELADOR) */
-.bg-base{
-
-    background:
-
-    linear-gradient(
-        180deg,
-        rgba(2,4,9,.18) 0%,
-        rgba(3,6,12,.12) 25%,
-        rgba(5,17,29,.10) 60%,
-        rgba(7,22,35,.18) 100%
-    );
-
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
 }
