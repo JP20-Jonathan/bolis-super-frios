@@ -1,9 +1,24 @@
 // ==========================================================================
 // HOME — Bolis Súper Fríos
 // Depende de tienda.js (configuración + carrito), que se carga antes.
+//
+// Precio, tiras por paquete, domicilio y sabores vienen de Tienda.config, que
+// se edita desde el panel de administración. Nada de eso se escribe a mano en
+// el HTML: lo pintan las funciones de aquí, y se repinta si la configuración
+// cambia mientras la página está abierta.
 // ==========================================================================
 const SIN_ANIMACIONES = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ES_MOVIL = window.matchMedia('(max-width: 768px)');
+
+// Sabores que tienen su propia imagen en img/boli-<id>.webp. Un sabor nuevo
+// creado desde el panel usa la imagen neutra (coco) teñida con su color, hasta
+// que se le genere la suya (ver .claude/skills/imagenes-bolis/scripts/recolorear_boli.py).
+const SABORES_CON_IMAGEN = ['banana', 'chicle', 'coco', 'mantecado', 'champagne'];
+const IMAGEN_NEUTRA = 'coco';
+
+let paquetes = 1;          // cantidad elegida en la tarjeta de compra
+let repintarCompra = () => {};
+let repintarSabores = () => {};
 
 document.addEventListener('DOMContentLoaded', () => {
     inicializarMenuHamburguesa();
@@ -13,13 +28,27 @@ document.addEventListener('DOMContentLoaded', () => {
     inicializarEscarcha();
     crearNieve();
 
-    // Despierta el backend mientras la persona mira la página (ver tienda.js)
+    Tienda.alCambiar(() => {
+        repintarSabores();
+        repintarCompra();
+    });
+    // Trae la configuración vigente (y de paso despierta el backend)
+    Tienda.cargarConfig();
     setTimeout(Tienda.despertarBackend, 1500);
 });
 
 // Si se vuelve con el botón "atrás" del navegador, la página puede salir de
 // la caché con el contador viejo: se refresca al mostrarse.
 window.addEventListener('pageshow', actualizarContadorHeader);
+
+function poner(id, texto) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = texto;
+}
+
+function mayuscula(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 // ==========================================================================
 // COMPRA — cantidad, total y "Pedir ahora"
@@ -31,29 +60,49 @@ function inicializarCompra() {
     const btnPedir = document.getElementById('btnPedirAhora');
     if (!input || !btnMenos || !btnMas || !btnPedir) return;
 
-    input.max = Tienda.MAX_DOCENAS;
-
     // Si ya había un pedido armado de antes, se respeta esa cantidad
-    let docenas = Math.max(1, Tienda.leerDocenas());
+    paquetes = Math.max(1, Tienda.leerPaquetes());
 
     function pintar() {
-        input.value = docenas;
-        btnMenos.disabled = docenas <= 1;
-        btnMas.disabled = docenas >= Tienda.MAX_DOCENAS;
+        const c = Tienda.config;
+        const sabores = c.sabores.length;
+        const maximo = c.paquetes_max_por_pedido;
 
-        const tiras = docenas * Tienda.TIRAS_POR_DOCENA;
-        const etiqueta = docenas === 1 ? '1 docena' : `${docenas} docenas`;
-        document.getElementById('comboTotalDetalle').textContent = `${etiqueta} · ${tiras} tiras`;
-        document.getElementById('comboTotalPrecio').textContent = Tienda.formatoCOP(Tienda.subtotal(docenas));
+        input.max = maximo;
+        input.value = paquetes;
+        btnMenos.disabled = paquetes <= 1;
+        btnMas.disabled = paquetes >= maximo;
+
+        // Textos del producto
+        poner('precioEtiqueta', Number(c.precio_paquete).toLocaleString('es-CO'));
+        poner('comboTitulo', Tienda.nombreProducto(1));
+        const paquete = c.tiras_por_paquete === 12 ? 'Una docena de tiras'
+            : c.tiras_por_paquete === 6 ? 'Media docena de tiras'
+            : `Un paquete de ${c.tiras_por_paquete} tiras`;
+        poner('comboDescripcion', `${paquete} con los ${sabores} sabores: ${c.tiras_por_paquete * sabores} mini bolis para llevarte la experiencia helada completa.`);
+        poner('etiquetaCantidad', mayuscula(Tienda.unidad(2)));
+        btnMenos.setAttribute('aria-label', `Quitar una ${Tienda.unidad(1)}`);
+        btnMas.setAttribute('aria-label', `Agregar una ${Tienda.unidad(1)}`);
+
+        // Cuenta de lo elegido
+        poner('comboTotalDetalle', `${paquetes} ${Tienda.unidad(paquetes)} · ${Tienda.tiras(paquetes)} tiras`);
+        poner('comboTotalPrecio', Tienda.formatoCOP(Tienda.subtotal(paquetes)));
+        poner('comboEnvio', c.costo_envio > 0 ? `Domicilio: ${Tienda.formatoCOP(c.costo_envio)}` : 'Domicilio sin costo');
+
+        // Barra de compra fija (móvil)
+        poner('barraCompraNombre', `${mayuscula(Tienda.unidad(1))} de mini bolis`);
+        poner('barraCompraPrecio', Tienda.formatoCOP(c.precio_paquete));
+
+        actualizarContadorHeader();
     }
 
     function fijar(valor) {
-        docenas = Math.max(1, Tienda.limpiarCantidad(valor));
+        paquetes = Math.max(1, Tienda.limpiarCantidad(valor));
         pintar();
     }
 
-    btnMenos.addEventListener('click', () => fijar(docenas - 1));
-    btnMas.addEventListener('click', () => fijar(docenas + 1));
+    btnMenos.addEventListener('click', () => fijar(paquetes - 1));
+    btnMas.addEventListener('click', () => fijar(paquetes + 1));
     input.addEventListener('change', () => fijar(input.value));
     input.addEventListener('focus', () => input.select());
     input.addEventListener('keydown', (e) => {
@@ -62,20 +111,20 @@ function inicializarCompra() {
 
     btnPedir.addEventListener('click', () => {
         fijar(input.value);
-        irAlCheckout(docenas);
+        irAlCheckout();
     });
 
     const btnBarra = document.getElementById('btnPedirBarra');
-    if (btnBarra) btnBarra.addEventListener('click', () => irAlCheckout(docenas));
+    if (btnBarra) btnBarra.addEventListener('click', irAlCheckout);
 
+    repintarCompra = pintar;
     pintar();
-    actualizarContadorHeader();
 }
 
 // Guarda la cantidad elegida y lleva directo al formulario de pedido.
 // Allá la cantidad se puede seguir cambiando.
-function irAlCheckout(docenas) {
-    Tienda.guardarDocenas(docenas);
+function irAlCheckout() {
+    Tienda.guardarPaquetes(paquetes);
     window.location.href = 'leadForm/checkout.html';
 }
 
@@ -84,11 +133,11 @@ function actualizarContadorHeader() {
     const boton = document.getElementById('cartNavButton');
     if (!badge || !boton) return;
 
-    const docenas = Tienda.leerDocenas();
-    badge.textContent = docenas;
-    boton.classList.toggle('cart-active', docenas > 0);
-    boton.setAttribute('aria-label', docenas > 0
-        ? `Ver mi pedido: ${docenas} ${docenas === 1 ? 'docena' : 'docenas'}`
+    const enCarrito = Tienda.leerPaquetes();
+    badge.textContent = enCarrito;
+    boton.classList.toggle('cart-active', enCarrito > 0);
+    boton.setAttribute('aria-label', enCarrito > 0
+        ? `Ver mi pedido: ${enCarrito} ${Tienda.unidad(enCarrito)}`
         : 'Ver mi pedido');
 }
 
@@ -101,9 +150,6 @@ function inicializarBarraCompra() {
     const barra = document.getElementById('barraCompra');
     const boton = document.getElementById('btnPedirBarra');
     if (!barra || !boton || !('IntersectionObserver' in window)) return;
-
-    const precio = document.getElementById('barraCompraPrecio');
-    if (precio) precio.textContent = Tienda.formatoCOP(Tienda.PRECIO_POR_DOCENA);
 
     const zonas = ['heroCta', 'comboCompra', 'pie']
         .map(id => document.getElementById(id))
@@ -129,41 +175,116 @@ function inicializarBarraCompra() {
 // SABORES — el paquete queda fijo (CSS: position sticky) mientras se recorre
 // el riel de scroll, y cada tramo del riel activa un sabor. Tocar un botón
 // de sabor lleva el scroll al tramo de ese sabor.
+//
+// Los botones y las descripciones se construyen con la lista de sabores de
+// la configuración (nombre, color y descripción editables desde el panel).
 // ==========================================================================
 function inicializarSabores() {
     const riel = document.getElementById('rielSabores');
     const interno = riel && riel.querySelector('.paquete-pin-inner');
-    const chips = Array.from(document.querySelectorAll('.chip-sabor'));
-    const paquete = document.getElementById('paqueteSabores');
-    if (!riel || !interno || chips.length === 0) return;
+    const cajaChips = document.getElementById('saboresChips');
+    const cajaDescripciones = document.getElementById('saboresDescripciones');
+    const escenario = document.getElementById('boliEscenario');
+    if (!riel || !interno || !cajaChips || !cajaDescripciones) return;
 
-    const total = chips.length;
+    let chips = [];
+    let descripciones = [];
+    let bolis = [];
     let activo = -1;
     let agendado = false;
-
-    function activar(indice) {
-        if (indice === activo) return;
-        activo = indice;
-        const sabor = chips[indice].dataset.sabor;
-        document.querySelectorAll('.chip-sabor, .sabor-desc').forEach(el => {
-            el.classList.toggle('activo', el.dataset.sabor === sabor);
-        });
-        // El CSS mueve el foco de luz sobre el paquete según este atributo
-        if (paquete) paquete.dataset.activo = sabor;
-        chips.forEach((chip, i) => chip.setAttribute('aria-pressed', String(i === indice)));
-    }
 
     // Cuánto scroll hay disponible mientras el paquete está fijo
     function recorrido() {
         return Math.max(1, riel.offsetHeight - interno.offsetHeight);
     }
 
+    function irASabor(indice) {
+        const topFijo = parseFloat(getComputedStyle(interno).top) || 0;
+        const inicioRiel = riel.getBoundingClientRect().top + window.scrollY - topFijo;
+        // Centro del tramo de ese sabor
+        const destino = inicioRiel + recorrido() * ((indice + 0.5) / chips.length);
+        window.scrollTo({ top: destino, behavior: SIN_ANIMACIONES ? 'auto' : 'smooth' });
+    }
+
+    function construir() {
+        const sabores = Tienda.config.sabores;
+
+        chips = sabores.map((sabor, i) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip-sabor';
+            chip.textContent = sabor.nombre;
+            chip.style.setProperty('--c', sabor.color);
+            chip.addEventListener('click', () => irASabor(i));
+            return chip;
+        });
+        descripciones = sabores.map((sabor) => {
+            const p = document.createElement('p');
+            p.className = 'sabor-desc';
+            p.textContent = sabor.descripcion || sabor.nombre;
+            return p;
+        });
+        cajaChips.replaceChildren(...chips);
+        cajaDescripciones.replaceChildren(...descripciones);
+
+        // Un boli por sabor, todos apilados en el mismo sitio; el CSS muestra
+        // solo el activo y anima la entrada y la salida.
+        if (escenario) {
+            escenario.querySelectorAll('.boli').forEach(b => b.remove());
+            bolis = sabores.map((sabor) => {
+                const tieneImagen = SABORES_CON_IMAGEN.includes(sabor.id);
+                const boli = document.createElement('div');
+                boli.className = tieneImagen ? 'boli' : 'boli boli-tenido';
+                boli.style.setProperty('--c', sabor.color);
+
+                const img = document.createElement('img');
+                img.src = `img/boli-${tieneImagen ? sabor.id : IMAGEN_NEUTRA}.webp`;
+                img.alt = '';
+                img.width = 720;
+                img.height = 720;
+                img.decoding = 'async';
+                boli.append(img);
+                if (!tieneImagen) boli.append(Object.assign(document.createElement('span'), { className: 'boli-tinte' }));
+                return boli;
+            });
+            escenario.append(...bolis);
+        }
+
+        // La pista habla de "probar cada sabor": se ajusta al número real
+        poner('saboresPista', `Desliza para probar los ${sabores.length} sabores · ¿cuál es tu favorito?`);
+
+        activo = -1;
+        actualizar();
+    }
+
+    function activar(indice) {
+        if (indice === activo) return;
+        activo = indice;
+        chips.forEach((chip, i) => {
+            chip.classList.toggle('activo', i === indice);
+            chip.setAttribute('aria-pressed', String(i === indice));
+        });
+        descripciones.forEach((d, i) => d.classList.toggle('activo', i === indice));
+
+        // Los que ya pasaron salen por la izquierda; los que faltan esperan a la derecha
+        bolis.forEach((b, i) => {
+            b.classList.toggle('activo', i === indice);
+            b.classList.toggle('pasado', i < indice);
+        });
+        if (escenario) {
+            const sabor = Tienda.config.sabores[indice];
+            escenario.style.setProperty('--c', sabor.color);
+            escenario.setAttribute('aria-label', `Mini boli de ${sabor.nombre}`);
+        }
+    }
+
     function actualizar() {
         agendado = false;
+        if (chips.length === 0) return;
         const topFijo = parseFloat(getComputedStyle(interno).top) || 0;
         const avanzado = topFijo - riel.getBoundingClientRect().top;
         const progreso = Math.min(0.999, Math.max(0, avanzado / recorrido()));
-        activar(Math.floor(progreso * total));
+        activar(Math.floor(progreso * chips.length));
     }
 
     function agendar() {
@@ -172,19 +293,11 @@ function inicializarSabores() {
         requestAnimationFrame(actualizar);
     }
 
-    chips.forEach((chip, i) => {
-        chip.addEventListener('click', () => {
-            const topFijo = parseFloat(getComputedStyle(interno).top) || 0;
-            const inicioRiel = riel.getBoundingClientRect().top + window.scrollY - topFijo;
-            // Centro del tramo del sabor i
-            const destino = inicioRiel + recorrido() * ((i + 0.5) / total);
-            window.scrollTo({ top: destino, behavior: SIN_ANIMACIONES ? 'auto' : 'smooth' });
-        });
-    });
-
     window.addEventListener('scroll', agendar, { passive: true });
     window.addEventListener('resize', agendar);
-    actualizar();
+
+    repintarSabores = construir;
+    construir();
 }
 
 // ==========================================================================
@@ -230,7 +343,7 @@ function crearNieve() {
     for (let i = 0; i < totalCopos; i++) {
         const copo = document.createElementNS(SVG_NS, 'svg');
         const uso = document.createElementNS(SVG_NS, 'use');
-        uso.setAttribute('href', 'img/iconos.svg#copo');
+        uso.setAttribute('href', '#copo');
         copo.appendChild(uso);
         copo.setAttribute('class', 'copo-nieve');
         copo.style.left = `${Math.random() * 100}%`;

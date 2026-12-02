@@ -1,3 +1,17 @@
+# Herramientas locales (skill de imágenes de Claude Code)
 .claude/
+
+# Documentos personales, no van al repositorio
 README.md
+MANUAL-PUESTA-EN-MARCHA.md
+instructiondesign.md
+
+# Basura del sistema
 .DS_Store
+
+# Claves y configuración local (por si algún día se agregan)
+.env
+.env.*
+*.log
+node_modules/
+.vercel/

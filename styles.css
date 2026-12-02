@@ -89,8 +89,16 @@ input {
     outline-offset: 3px;
 }
 
-/* Íconos: sprite propio en img/iconos.svg (Lucide). Heredan el color del
-   texto y escalan con el tamaño de letra del elemento que los contiene. */
+/* Íconos: los dibujos están al inicio de index.html (bloque "sprite-iconos").
+   Heredan el color del texto y escalan con el tamaño de letra del elemento
+   que los contiene. */
+.sprite-iconos {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
 .icono {
     width: 1.25em;
     height: 1.25em;
@@ -124,16 +132,24 @@ input {
     height: 100lvh;
     z-index: -3;
     pointer-events: none;
+    /* Imagen de fábrica (la horizontal; en móvil se cambia más abajo). Si
+       desde el panel suben otra, tienda.js cambia esta variable cuando la
+       nueva ya terminó de descargar. */
+    --fondo-img: url("img/fondo-navidad-escritorio.webp");
     background-color: var(--fondo-oscuro);
-    /* De arriba hacia abajo: aurora polar tenue, velo oscuro, foto */
+    /* Velo oscuro encima de la foto, para que el texto blanco siempre se lea */
     background-image:
-        radial-gradient(ellipse 80% 30% at 60% 0%, rgba(70, 255, 200, 0.13), transparent 70%),
-        radial-gradient(ellipse 60% 26% at 12% 4%, rgba(90, 150, 255, 0.16), transparent 70%),
-        linear-gradient(180deg, rgba(4, 8, 18, 0.62) 0%, rgba(4, 8, 18, 0.48) 45%, rgba(4, 8, 18, 0.72) 100%),
-        url("img/freezer-1.webp");
+        linear-gradient(180deg, rgba(4, 8, 18, 0.5) 0%, rgba(4, 8, 18, 0.38) 45%, rgba(4, 8, 18, 0.6) 100%),
+        var(--fondo-img);
     background-size: cover;
-    background-position: center 38%;
+    background-position: center;
     background-repeat: no-repeat;
+}
+
+@media (max-width: 768px) {
+    .fondo {
+        --fondo-img: url("img/fondo-navidad-movil.webp");
+    }
 }
 
 /* Escarcha en los bordes: logica.js sube su opacidad a medida que se baja */
@@ -191,19 +207,6 @@ input {
     padding: 0 1.5rem;
     background: rgba(4, 8, 18, 0.94);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Carámbanos colgando del header (decoración estática, no intercepta toques) */
-.main-header::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    height: 22px;
-    z-index: -1;
-    pointer-events: none;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='22' viewBox='0 0 220 22'><path d='M6 0l4 13 4-13z M34 0l3 7 3-7z M58 0l5 21 5-21z M90 0l3 9 3-9z M118 0l4 16 4-16z M150 0l3 6 3-6z M172 0l4 12 4-12z M200 0l3 8 3-8z' fill='%23d5f1ff' fill-opacity='0.55'/></svg>") repeat-x;
 }
 
 .header-container {
@@ -466,11 +469,11 @@ input {
     transform: rotate(calc(var(--rotation) * 1deg)) translateY(calc(var(--y-offset) * 1px));
 }
 
-.letra-b { color: #f5006a; --rotation: -6; --y-offset: 8; }
-.letra-o { color: #ffbf00; --rotation: 4;  --y-offset: -8; }
-.letra-l { color: #00b0ff; --rotation: -4; --y-offset: 4; }
-.letra-i { color: #f5006a; --rotation: 5;  --y-offset: -12; }
-.letra-s { color: #ffbf00; --rotation: -3; --y-offset: 14; }
+.letra-b { color: var(--color-fucsia); --rotation: -6; --y-offset: 8; }
+.letra-o { color: var(--color-amarillo); --rotation: 4;  --y-offset: -8; }
+.letra-l { color: var(--color-azul-claro); --rotation: -4; --y-offset: 4; }
+.letra-i { color: var(--color-fucsia); --rotation: 5;  --y-offset: -12; }
+.letra-s { color: var(--color-amarillo); --rotation: -3; --y-offset: 14; }
 
 .gotera-splash {
     position: absolute;
@@ -595,6 +598,9 @@ input {
     gap: clamp(0.7rem, 2vh, 1.4rem);
     padding: 0.75rem 1rem;
     text-align: center;
+    /* Los bolis que esperan su turno están desplazados a los lados: se
+       recortan aquí para que no ensanchen la página */
+    overflow-x: clip;
 }
 
 .section-main-title {
@@ -612,74 +618,86 @@ input {
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
 }
 
-/* El ancho se limita también por el alto de la pantalla (la imagen mide
-   1600x740) para que todo el bloque quepa en pantallas bajitas */
-.paquete-horizontal-wrapper {
+/* El color del sabor (--c) lo pone logica.js desde la configuración. Al
+   registrarlo como color, el resplandor cambia de un sabor al otro con una
+   transición suave en vez de saltar. */
+@property --c {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #00f0ff;
+}
+
+/* ESCENARIO DEL BOLI — un mini boli grande por sabor, apilados en el mismo
+   lugar. Solo se ve el activo: el anterior sale hacia la izquierda, el
+   siguiente entra desde la derecha y queda flotando. Todo con transform y
+   opacity, para que sea fluido en celulares.
+   El tamaño se limita también por el alto de la pantalla, para que el bloque
+   fijo quepa entero en pantallas bajitas. */
+.boli-escenario {
     position: relative;
-    width: min(100%, 760px, 92vh);
-    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
+    width: min(64vw, 340px, 32vh);
+    width: min(64vw, 340px, 32svh);
+    aspect-ratio: 1;
+    transition: --c 0.5s ease;
 }
 
-.paquete-horizontal-img {
-    width: 100%;
+.boli-resplandor {
+    position: absolute;
+    inset: -18%;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, transparent 65%);
+    opacity: 0.75;
+    pointer-events: none;
 }
 
-/* Color de cada sabor: lo usan su botón y el brillo del foco */
-[data-sabor="banana"]    { --c: #ff2d87; }
-[data-sabor="chicle"]    { --c: #29bdff; }
-[data-sabor="coco"]      { --c: #e2e8f0; }
-[data-sabor="mantecado"] { --c: #ffbf00; }
-[data-sabor="champagne"] { --c: #b06cff; }
-
-/* FOCO DE LUZ — en vez de encerrar el sabor en un recuadro, se oscurece un
-   poco el resto del paquete y el sabor activo queda iluminado. El foco se
-   desliza de un sabor al siguiente.
-
-   Posiciones calibradas a mano sobre la imagen (centro de cada sabor, en %).
-   Si se cambia la imagen del paquete hay que volver a calibrarlas. */
-@property --foco-x { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-@property --foco-y { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-
-.paquete-horizontal-wrapper {
-    --foco-x: 50%;
-    --foco-y: 50%;
-    transition: --foco-x 0.45s ease, --foco-y 0.45s ease;
-}
-
-.paquete-horizontal-wrapper[data-activo="banana"]    { --foco-x: 19.5%; --foco-y: 45.5%; --c: #ff2d87; }
-.paquete-horizontal-wrapper[data-activo="chicle"]    { --foco-x: 38%;   --foco-y: 49%;   --c: #29bdff; }
-.paquete-horizontal-wrapper[data-activo="coco"]      { --foco-x: 54.5%; --foco-y: 52%;   --c: #e2e8f0; }
-.paquete-horizontal-wrapper[data-activo="mantecado"] { --foco-x: 70%;   --foco-y: 53.5%; --c: #ffbf00; }
-.paquete-horizontal-wrapper[data-activo="champagne"] { --foco-x: 85.5%; --foco-y: 55.5%; --c: #b06cff; }
-
-/* La máscara usa la propia foto: la sombra y el brillo solo caen sobre el
-   paquete, nunca sobre el fondo transparente que lo rodea */
-.paquete-foco,
-.paquete-foco::after {
+.boli {
     position: absolute;
     inset: 0;
-    pointer-events: none;
-    -webkit-mask: url("img/paq-bolis-sf.webp") center / 100% 100% no-repeat;
-    mask: url("img/paq-bolis-sf.webp") center / 100% 100% no-repeat;
-}
-
-/* Sombra sobre los sabores que no están activos */
-.paquete-foco {
     opacity: 0;
-    transition: opacity 0.4s ease;
-    background: radial-gradient(ellipse 15% 58% at var(--foco-x) var(--foco-y), transparent 0%, transparent 52%, rgba(4, 8, 18, 0.68) 100%);
+    transform: translateX(45%) scale(0.6) rotate(14deg);
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
 }
 
-/* Brillo sobre el sabor activo */
-.paquete-foco::after {
-    content: '';
-    mix-blend-mode: screen;
-    background: radial-gradient(ellipse 12% 46% at var(--foco-x) var(--foco-y), color-mix(in srgb, var(--c) 45%, #ffffff 20%) 0%, transparent 100%);
-    opacity: 0.55;
+.boli.pasado {
+    transform: translateX(-45%) scale(0.6) rotate(-14deg);
 }
 
-.paquete-horizontal-wrapper[data-activo] .paquete-foco {
+.boli.activo {
     opacity: 1;
+    transform: none;
+}
+
+.boli img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+}
+
+.boli.activo img,
+.boli.activo .boli-tinte {
+    animation: boliFlota 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes boliFlota {
+    from { transform: translateY(-7px) rotate(-2.5deg); }
+    to   { transform: translateY(7px) rotate(2.5deg); }
+}
+
+/* Sabor sin imagen propia: la imagen neutra (coco) con su color encima.
+   La máscara usa la misma imagen para no pintar fuera del boli. */
+.boli-tinte {
+    position: absolute;
+    inset: 0;
+    background: var(--c);
+    mix-blend-mode: multiply;
+    opacity: 0.85;
+    -webkit-mask: url("img/boli-coco.webp") center / 100% 100% no-repeat;
+    mask: url("img/boli-coco.webp") center / 100% 100% no-repeat;
+}
+
+.chip-sabor {
+    --c: #00f0ff;
 }
 
 .sabores-chips {
@@ -762,6 +780,11 @@ input {
     .sabores-pista {
         display: none;
     }
+
+    .boli-escenario {
+        width: min(52vw, 26vh);
+        width: min(52vw, 26svh);
+    }
 }
 
 @media (max-height: 520px) {
@@ -769,8 +792,8 @@ input {
         display: none;
     }
 
-    .paquete-horizontal-wrapper {
-        width: min(100%, 70vh);
+    .boli-escenario {
+        width: min(50vw, 44vh);
     }
 }
 
@@ -793,19 +816,6 @@ input {
     border: 1px solid var(--panel-borde);
     border-radius: 28px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 40px rgba(140, 215, 255, 0.08);
-}
-
-/* Nieve acumulada sobre el borde superior de la tarjeta */
-.combo-ice-container::before {
-    content: '';
-    position: absolute;
-    top: -9px;
-    left: 26px;
-    width: min(46%, 380px);
-    height: 22px;
-    pointer-events: none;
-    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 22' preserveAspectRatio='none'><path d='M0 9 Q0 0 12 0 H288 Q300 0 300 9 Q290 15 274 10 Q258 21 238 11 Q214 4 194 12 Q170 22 150 11 Q126 3 100 12 Q80 20 60 10 Q36 4 20 12 Q6 17 0 9Z' fill='%23eefaff'/></svg>") center / 100% 100% no-repeat;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 .combo-price-badge {
@@ -903,13 +913,12 @@ input {
     align-items: center;
 }
 
-/* Foto del producto enmarcada. object-fit recorta la foto alrededor de la
-   bandeja, así sirve la misma imagen en escritorio (vertical) y móvil (ancha) */
+/* Foto de la docena, enmarcada. Se muestra siempre entera y con su propia
+   forma (la dan los width/height del <img>), sea cuadrada, vertical o
+   horizontal: cambiar la foto no obliga a tocar este CSS. */
 .combo-img {
-    width: min(100%, 420px);
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: center 62%;
+    width: min(100%, 440px);
+    height: auto;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
@@ -1056,7 +1065,6 @@ input {
 
     .combo-img {
         width: 100%;
-        aspect-ratio: 16 / 10;
     }
 }
 

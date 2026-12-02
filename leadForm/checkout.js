@@ -9,7 +9,7 @@ const TIEMPO_MAXIMO_ENVIO_MS = 70000; // el backend gratis puede tardar ~1 min e
 const AVISO_SERVIDOR_LENTO_MS = 8000;
 
 let procesandoPedido = false;
-let docenas = Math.max(1, Tienda.leerDocenas()); // se llega a pedir: mínimo 1 docena
+let docenas = Math.max(1, Tienda.leerPaquetes()); // paquetes pedidos (docenas, si el paquete es de 12). Mínimo 1
 
 // Identifica ESTE intento de pedido. Si el envío falla y la persona reintenta
 // sin cambiar nada, viaja la misma clave y el backend no crea un duplicado.
@@ -26,7 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
     $('clientOrderForm').addEventListener('input', () => { claveIdempotencia = null; });
     $('btnWhatsappCliente').addEventListener('click', enviarPorWhatsApp);
 
-    // Despierta el backend mientras la persona llena el formulario
+    // Si el precio, el paquete o el domicilio cambian, se repinta el resumen
+    Tienda.alCambiar(() => fijarDocenas(docenas));
+    // Trae la configuración vigente y despierta el backend mientras la
+    // persona llena el formulario
+    Tienda.cargarConfig();
     Tienda.despertarBackend();
 });
 
@@ -44,7 +48,6 @@ window.addEventListener('beforeunload', (event) => {
 // ==========================================================================
 function inicializarCantidad() {
     const input = $('cantidadDocenas');
-    input.max = Tienda.MAX_DOCENAS;
 
     $('btnMenos').addEventListener('click', () => fijarDocenas(docenas - 1));
     $('btnMas').addEventListener('click', () => fijarDocenas(docenas + 1));
@@ -58,22 +61,26 @@ function inicializarCantidad() {
 }
 
 function fijarDocenas(valor) {
-    docenas = Tienda.guardarDocenas(Math.max(1, Tienda.limpiarCantidad(valor)));
+    const c = Tienda.config;
+    docenas = Tienda.guardarPaquetes(Math.max(1, Tienda.limpiarCantidad(valor)));
     claveIdempotencia = null;
 
     const total = totalAPagar();
+    $('cantidadDocenas').max = c.paquetes_max_por_pedido;
     $('cantidadDocenas').value = docenas;
+    $('cantidadDocenas').setAttribute('aria-label', `Cantidad de ${Tienda.unidad(2)}`);
     $('btnMenos').disabled = docenas <= 1;
-    $('btnMas').disabled = docenas >= Tienda.MAX_DOCENAS;
-    $('itemDetalle').textContent = `${docenas * Tienda.TIRAS_POR_DOCENA} tiras · ${Tienda.formatoCOP(Tienda.PRECIO_POR_DOCENA)} la docena`;
+    $('btnMas').disabled = docenas >= c.paquetes_max_por_pedido;
+    $('itemNombre').textContent = `${Tienda.unidad(1).charAt(0).toUpperCase()}${Tienda.unidad(1).slice(1)} de tiras x${c.sabores.length} mini bolis`;
+    $('itemDetalle').textContent = `${Tienda.tiras(docenas)} tiras · ${Tienda.formatoCOP(c.precio_paquete)} la ${Tienda.unidad(1)}`;
     $('precioSubtotal').textContent = Tienda.formatoCOP(Tienda.subtotal(docenas));
-    $('precioDomicilio').textContent = Tienda.COSTO_DOMICILIO > 0 ? Tienda.formatoCOP(Tienda.COSTO_DOMICILIO) : 'Sin costo';
+    $('precioDomicilio').textContent = c.costo_envio > 0 ? Tienda.formatoCOP(c.costo_envio) : 'Sin costo';
     $('precioTotal').textContent = Tienda.formatoCOP(total);
     $('btnEnviarPedido').textContent = `Enviar pedido · ${Tienda.formatoCOP(total)}`;
 }
 
 function totalAPagar() {
-    return Tienda.subtotal(docenas) + Tienda.COSTO_DOMICILIO;
+    return Tienda.total(docenas);
 }
 
 // ==========================================================================
@@ -125,6 +132,9 @@ function leerFormulario() {
         nombre: valor('nombreCliente'),
         celular: valor('celularCliente'),
         correo: valor('correoCliente'),
+        direccion: valor('direccionCliente'),
+        barrio: valor('barrioCliente'),
+        municipio: valor('municipioCliente'),
         direccionCompleta: `${valor('direccionCliente')}, ${valor('barrioCliente')} (${valor('municipioCliente')})`,
         notas: valor('notasCliente'),
     };
@@ -188,7 +198,7 @@ function fijarProcesando(activo) {
     $('procesandoTexto').textContent = 'No cierres ni recargues la página.';
     if (activo) {
         temporizadorServidorLento = setTimeout(() => {
-            $('procesandoTexto').textContent = 'Estamos despertando el servidor, puede tardar hasta un minuto. No cierres la página.';
+            $('procesandoTexto').textContent = 'Estamos enviando tu pedido, esto puede tardar un momento. No cierres la página.';
         }, AVISO_SERVIDOR_LENTO_MS);
     }
 }
@@ -234,19 +244,25 @@ async function enviarPedido(event) {
         nombre: datos.nombre,
         telefono: datos.celular,
         correo: datos.correo || null,
-        direccion: datos.direccionCompleta,
+        // Separados, para poder contar ventas por barrio y municipio
+        direccion: datos.direccion,
+        barrio: datos.barrio,
+        municipio: datos.municipio,
         metodo_pago: 'Contraentrega',
         tipo: 'cliente',
         canal: 'formulario',
-        costo_envio: Tienda.COSTO_DOMICILIO,
+        costo_envio: Tienda.config.costo_envio,
         notas: datos.notas || null,
         campo_control: $('campoControlCliente').value,
         idempotency_key: claveIdempotencia,
+        // Lo que el cliente está viendo. Si el servidor calcula otro total (el
+        // precio cambió con la página abierta), no crea el pedido y avisa.
+        total_esperado: totalAPagar(),
         items: [{
-            sabor: Tienda.PRODUCTO_BACKEND,
+            sabor: Tienda.config.producto_clave,
             cantidad: docenas,
             // Informativo: el backend usa el precio de su propio catálogo.
-            precio_unitario: Tienda.PRECIO_POR_DOCENA,
+            precio_unitario: Tienda.config.precio_paquete,
         }],
     };
 
@@ -273,7 +289,13 @@ async function enviarPedido(event) {
         }
 
         fijarProcesando(false);
-        if (response.status === 400 && Array.isArray(cuerpo.errores)) {
+        if (response.status === 409 && cuerpo.error === 'precio_cambio') {
+            // El precio o el domicilio cambiaron: se muestra el total real y
+            // la persona decide si vuelve a enviar. No se creó ningún pedido.
+            claveIdempotencia = null;
+            if (!Tienda.fijarConfig(cuerpo.config)) fijarDocenas(docenas);
+            mostrarMensaje(`El precio se actualizó mientras hacías tu pedido. El total ahora es ${Tienda.formatoCOP(totalAPagar())}. Revísalo y toca "Enviar pedido" de nuevo.`, 'info');
+        } else if (response.status === 400 && Array.isArray(cuerpo.errores)) {
             mostrarMensaje(`Revisa tus datos: ${cuerpo.errores.join('; ')}.`);
         } else if (response.status === 429) {
             mostrarMensaje('Hiciste demasiados intentos seguidos. Espera unos minutos o envía tu pedido por WhatsApp.');
@@ -311,7 +333,7 @@ function enviarPorWhatsApp() {
         (datos.correo ? `📩 Correo: ${datos.correo}\n` : '') +
         `📍 Dirección: ${datos.direccionCompleta}\n` +
         `💳 Método de pago: Contraentrega\n\n` +
-        `📦 Pedido: ${Tienda.nombreProducto(docenas)} (${docenas} ${docenas === 1 ? 'docena' : 'docenas'})\n` +
+        `📦 Pedido: ${Tienda.nombreProducto(docenas)} (${docenas} ${Tienda.unidad(docenas)})\n` +
         `💰 Total a pagar: ${Tienda.formatoCOP(totalAPagar())}\n\n` +
         `📝 Notas para la entrega: ${datos.notas || 'Ninguna'}`;
 
