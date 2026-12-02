@@ -1,522 +1,388 @@
 // ==========================================================================
-// ESTADO GLOBAL
+// HOME — Bolis Súper Fríos
+// Depende de tienda.js (configuración + carrito), que se carga antes.
+//
+// Precio, tiras por paquete, domicilio y sabores vienen de Tienda.config, que
+// se edita desde el panel de administración. Nada de eso se escribe a mano en
+// el HTML: lo pintan las funciones de aquí, y se repinta si la configuración
+// cambia mientras la página está abierta.
 // ==========================================================================
-let carrito = JSON.parse(localStorage.getItem('carritoBolis')) || {};
-let seleccionesTemporales = {
-    'combo5x': 0
-};
+const SIN_ANIMACIONES = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ES_MOVIL = window.matchMedia('(max-width: 768px)');
 
-// ==========================================================================
-// INICIALIZACIÓN COMPLETA
-// ==========================================================================
+// Sabores que tienen su propia imagen en img/boli-<id>.webp. Un sabor nuevo
+// creado desde el panel usa la imagen neutra (coco) teñida con su color, hasta
+// que se le genere la suya (ver .claude/skills/imagenes-bolis/scripts/recolorear_boli.py).
+const SABORES_CON_IMAGEN = ['banana', 'chicle', 'coco', 'mantecado', 'champagne'];
+const IMAGEN_NEUTRA = 'coco';
+
+let paquetes = 1;          // cantidad elegida en la tarjeta de compra
+let repintarCompra = () => {};
+let repintarSabores = () => {};
+
 document.addEventListener('DOMContentLoaded', () => {
-    spawnPerfectSnowStorm();        // Genera los copos de nieve flotantes
-    trackPreciseScroll();           // Activa la captura de scroll y congelamiento
-    actualizarContadorHeader();     // Dibuja el estado inicial del carrito
-    animarCartSiTieneProductos();   // Ejecuta feedback visual del carrito
-    calibrarHoverSabores();         // Sincroniza las zonas reactivas de la imagen
-    inicializarMenuHamburguesa();   // Activa el menú móvil
+    inicializarMenuHamburguesa();
+    inicializarSabores();
+    inicializarCompra();
+    inicializarBarraCompra();
+    inicializarEscarcha();
+    crearNieve();
+
+    Tienda.alCambiar(() => {
+        repintarSabores();
+        repintarCompra();
+    });
+    // Trae la configuración vigente (y de paso despierta el backend)
+    Tienda.cargarConfig();
+    setTimeout(Tienda.despertarBackend, 1500);
 });
 
-// ==========================================================================
-// LÓGICA DE SELECCIÓN — INTERFAZ (+ / -)
-// ==========================================================================
-function cambiarCantidadVisual(id, delta) {
-    if (seleccionesTemporales[id] === undefined) seleccionesTemporales[id] = 0;
+// Si se vuelve con el botón "atrás" del navegador, la página puede salir de
+// la caché con el contador viejo: se refresca al mostrarse.
+window.addEventListener('pageshow', actualizarContadorHeader);
 
-    seleccionesTemporales[id] += delta;
-    if (seleccionesTemporales[id] < 0) seleccionesTemporales[id] = 0;
-
-    const displayElement = document.getElementById(`display-${id}`);
-    if (displayElement) {
-        displayElement.innerText = seleccionesTemporales[id];
-    }
+function poner(id, texto) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = texto;
 }
 
-// Convierte el número de cantidad en un input editable al hacer clic,
-// para escribir la cantidad directamente en vez de usar +/- repetidas veces
-function activarEdicionCantidad(id) {
-    const span = document.getElementById(`display-${id}`);
-    if (!span || span.querySelector('input')) return;
-
-    const valorActual = seleccionesTemporales[id] || 0;
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.min = '0';
-    input.inputMode = 'numeric';
-    input.className = 'qty-input-edit';
-    input.value = valorActual;
-
-    span.textContent = '';
-    span.appendChild(input);
-    input.focus();
-    input.select();
-
-    const confirmar = () => {
-        let nuevaCantidad = parseInt(input.value, 10);
-        if (isNaN(nuevaCantidad) || nuevaCantidad < 0) nuevaCantidad = valorActual;
-        seleccionesTemporales[id] = nuevaCantidad;
-        span.textContent = nuevaCantidad;
-    };
-
-    input.addEventListener('blur', confirmar);
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') input.blur();
-    });
+function mayuscula(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 // ==========================================================================
-// CONTROLADOR DEL CARRITO (LOCAL STORAGE)
+// COMPRA — cantidad, total y "Pedir ahora"
 // ==========================================================================
-const PRECIO_POR_DOCENA = 24000; // Precio fijo por docena de tiras (12 tiras = 1 docena)
+function inicializarCompra() {
+    const input = document.getElementById('cantidadDocenas');
+    const btnMenos = document.getElementById('btnMenos');
+    const btnMas = document.getElementById('btnMas');
+    const btnPedir = document.getElementById('btnPedirAhora');
+    if (!input || !btnMenos || !btnMas || !btnPedir) return;
 
-function agregarAlCarrito(id) {
-    let cantidad = seleccionesTemporales[id]; // cada unidad = 1 docena (12 tiras)
+    // Si ya había un pedido armado de antes, se respeta esa cantidad
+    paquetes = Math.max(1, Tienda.leerPaquetes());
 
-    if (cantidad > 0) {
-        let carritoActual = JSON.parse(localStorage.getItem('carritoBolis')) || {};
+    function pintar() {
+        const c = Tienda.config;
+        const sabores = c.sabores.length;
+        const maximo = c.paquetes_max_por_pedido;
 
-        const tirasTotal = cantidad * 12;
+        input.max = maximo;
+        input.value = paquetes;
+        btnMenos.disabled = paquetes <= 1;
+        btnMas.disabled = paquetes >= maximo;
 
-        carritoActual[id] = {
-            nombre: `${tirasTotal} tiras x5 mini bolis`,
-            precioDocena: PRECIO_POR_DOCENA,
-            cantidad: cantidad // cantidad = número de docenas
-        };
+        // Textos del producto
+        poner('precioEtiqueta', Number(c.precio_paquete).toLocaleString('es-CO'));
+        poner('comboTitulo', Tienda.nombreProducto(1));
+        const paquete = c.tiras_por_paquete === 12 ? 'Una docena de tiras'
+            : c.tiras_por_paquete === 6 ? 'Media docena de tiras'
+            : `Un paquete de ${c.tiras_por_paquete} tiras`;
+        poner('comboDescripcion', `${paquete} con los ${sabores} sabores: ${c.tiras_por_paquete * sabores} mini bolis para llevarte la experiencia helada completa.`);
+        poner('etiquetaCantidad', mayuscula(Tienda.unidad(2)));
+        btnMenos.setAttribute('aria-label', `Quitar una ${Tienda.unidad(1)}`);
+        btnMas.setAttribute('aria-label', `Agregar una ${Tienda.unidad(1)}`);
 
-        localStorage.setItem('carritoBolis', JSON.stringify(carritoActual));
-        carrito = carritoActual;
+        // Cuenta de lo elegido
+        poner('comboTotalDetalle', `${paquetes} ${Tienda.unidad(paquetes)} · ${Tienda.tiras(paquetes)} tiras`);
+        poner('comboTotalPrecio', Tienda.formatoCOP(Tienda.subtotal(paquetes)));
+        poner('comboEnvio', c.costo_envio > 0 ? `Domicilio: ${Tienda.formatoCOP(c.costo_envio)}` : 'Domicilio sin costo');
+
+        // Barra de compra fija (móvil)
+        poner('barraCompraNombre', `${mayuscula(Tienda.unidad(1))} de mini bolis`);
+        poner('barraCompraPrecio', Tienda.formatoCOP(c.precio_paquete));
 
         actualizarContadorHeader();
-        animarCartSiTieneProductos();
-        mostrarToastCarrito();
-    } else {
-        mostrarToastError('Selecciona una cantidad mayor a 0 primero 😊');
     }
-}
 
-// ==========================================================================
-// NOTIFICACIONES TOAST (SANTUARIO ÁRTICO)
-// ==========================================================================
-function mostrarToastCarrito() {
-    const existente = document.getElementById('toast-carrito');
-    if (existente) existente.remove();
+    function fijar(valor) {
+        paquetes = Math.max(1, Tienda.limpiarCantidad(valor));
+        pintar();
+    }
 
-    const toast = document.createElement('div');
-    toast.id = 'toast-carrito';
-    toast.innerHTML = `
-        <div class="toast-inner">
-            <div class="toast-emoji-scene">
-                <div class="boli-derritiendo">🧊</div>
-                <div class="gota-calor gota-1">💧</div>
-                <div class="gota-calor gota-2">💧</div>
-                <div class="sol-calor">☀️</div>
-            </div>
-            <div class="toast-texto">
-                <strong>¡Perfecto, está en tu carrito! ❄️</strong>
-                <p>Ve a tu 🛒 para finalizar la compra antes de que se derrita.</p>
-            </div>
-            <button class="toast-btn-ir" onclick="irAlCheckout()">
-                Ver carrito →
-            </button>
-            <button class="toast-cerrar" onclick="this.closest('#toast-carrito').remove()">✕</button>
-        </div>
-    `;
-
-    document.body.appendChild(toast);
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => toast.classList.add('toast-visible'));
+    btnMenos.addEventListener('click', () => fijar(paquetes - 1));
+    btnMas.addEventListener('click', () => fijar(paquetes + 1));
+    input.addEventListener('change', () => fijar(input.value));
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { fijar(input.value); btnPedir.click(); }
     });
 
-    setTimeout(() => {
-        toast.classList.remove('toast-visible');
-        setTimeout(() => toast.remove(), 500);
-    }, 5000);
-}
-
-function mostrarToastError(mensaje) {
-    const existente = document.getElementById('toast-error');
-    if (existente) existente.remove();
-
-    const toast = document.createElement('div');
-    toast.id = 'toast-error';
-    toast.innerHTML = `<div class="toast-inner toast-inner--error">⚠️ ${mensaje}</div>`;
-    document.body.appendChild(toast);
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => toast.classList.add('toast-visible'));
+    btnPedir.addEventListener('click', () => {
+        fijar(input.value);
+        irAlCheckout();
     });
 
-    setTimeout(() => {
-        toast.classList.remove('toast-visible');
-        setTimeout(() => toast.remove(), 400);
-    }, 3000);
+    const btnBarra = document.getElementById('btnPedirBarra');
+    if (btnBarra) btnBarra.addEventListener('click', irAlCheckout);
+
+    repintarCompra = pintar;
+    pintar();
 }
 
-// ==========================================================================
-// COMPONENTES REACTIVOS DEL HEADER
-// ==========================================================================
-function animarCartSiTieneProductos() {
-    const btn = document.getElementById('cartNavButton');
-    if (!btn) return;
-
-    const carritoActual = JSON.parse(localStorage.getItem('carritoBolis')) || {};
-    const tieneProductos = Object.values(carritoActual).some(item => item.cantidad > 0);
-
-    if (tieneProductos) {
-        // Estado persistente: brillo cian + badge rojo pulsante
-        btn.classList.add('cart-active');
-
-        // Animación de timbre — se reinicia si ya estaba activa
-        btn.classList.remove('cart-ring');
-        void btn.offsetWidth; // fuerza reflow para que CSS reinicie la animación
-        btn.classList.add('cart-ring');
-        setTimeout(() => btn.classList.remove('cart-ring'), 700);
-    } else {
-        btn.classList.remove('cart-active');
-        btn.classList.remove('cart-ring');
-    }
+// Guarda la cantidad elegida y lleva directo al formulario de pedido.
+// Allá la cantidad se puede seguir cambiando.
+function irAlCheckout() {
+    Tienda.guardarPaquetes(paquetes);
+    window.location.href = 'leadForm/checkout.html';
 }
 
 function actualizarContadorHeader() {
-    const carritoActual = JSON.parse(localStorage.getItem('carritoBolis')) || {};
-    const count = Object.values(carritoActual).reduce((acc, item) => acc + item.cantidad, 0);
     const badge = document.getElementById('headerCartCount');
-    if (badge) badge.innerText = count;
-}
+    const boton = document.getElementById('cartNavButton');
+    if (!badge || !boton) return;
 
-function irAlCheckout() {
-    window.location.href = 'formularioClientes/checkoutCliente.html';
+    const enCarrito = Tienda.leerPaquetes();
+    badge.textContent = enCarrito;
+    boton.classList.toggle('cart-active', enCarrito > 0);
+    boton.setAttribute('aria-label', enCarrito > 0
+        ? `Ver mi pedido: ${enCarrito} ${Tienda.unidad(enCarrito)}`
+        : 'Ver mi pedido');
 }
 
 // ==========================================================================
-// SCROLL PROGRESIVO + SISTEMA ATMOSFÉRICO AVANZADO
+// BARRA DE COMPRA FIJA (móvil) — visible solo cuando no hay otro botón de
+// compra a la vista: ni el del hero de arriba, ni el bloque de compra del combo,
+// ni el footer.
 // ==========================================================================
-function trackPreciseScroll() {
+function inicializarBarraCompra() {
+    const barra = document.getElementById('barraCompra');
+    const boton = document.getElementById('btnPedirBarra');
+    if (!barra || !boton || !('IntersectionObserver' in window)) return;
 
-    const body = document.body;
-    const overlay = document.getElementById('frost-overlay');
+    const zonas = ['heroCta', 'comboCompra', 'pie']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+    const aLaVista = new Set();
 
-    const layerA = document.querySelector('.layer-a');
-    const layerB = document.querySelector('.layer-b');
-    let capaActiva = layerA;
-    let capaOculta = layerB;
+    function actualizar() {
+        const mostrar = ES_MOVIL.matches && aLaVista.size === 0;
+        barra.classList.toggle('visible', mostrar);
+        barra.setAttribute('aria-hidden', String(!mostrar));
+        boton.tabIndex = mostrar ? 0 : -1;
+    }
 
-    // Elementos cacheados una sola vez (antes se buscaban en cada scroll)
-    const hero = document.querySelector('.hero-welcome-section');
-    const seccionSabores = document.querySelector('.sabores-section');
-    const seccionCombo = document.querySelector('.combo-pack-section');
-    const copos = document.querySelectorAll('.copo-nieve'); // antes se re-consultaba cada frame
-    let saboresRevelada = false;
-    let comboRevelado = false;
-
-    const freezerLevels = [
-        "img/freezer-0.webp",
-        "img/freezer-1.webp",
-        "img/freezer-2.webp",
-        "img/freezer-3.webp",
-        "img/freezer-4.webp"
-    ];
-
-    // PRECARGA: pedimos las 5 imágenes de una vez al cargar la página,
-    // así cuando el scroll las necesite ya están en caché y no hay parpadeo
-    freezerLevels.forEach(src => {
-        const preload = new Image();
-        preload.src = src;
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach(e => (e.isIntersecting ? aLaVista.add(e.target) : aLaVista.delete(e.target)));
+        actualizar();
     });
+    zonas.forEach(z => observador.observe(z));
+    ES_MOVIL.addEventListener('change', actualizar);
+}
 
-    // Bandas de cada nivel (deben coincidir con los umbrales de más abajo)
-    const bandas = [0, 0.15, 0.40, 0.65, 0.85, 1];
-    const margenHisteresis = 0.02;
+// ==========================================================================
+// SABORES — el paquete queda fijo (CSS: position sticky) mientras se recorre
+// el riel de scroll, y cada tramo del riel activa un sabor. Tocar un botón
+// de sabor lleva el scroll al tramo de ese sabor.
+//
+// Los botones y las descripciones se construyen con la lista de sabores de
+// la configuración (nombre, color y descripción editables desde el panel).
+// ==========================================================================
+function inicializarSabores() {
+    const riel = document.getElementById('rielSabores');
+    const interno = riel && riel.querySelector('.paquete-pin-inner');
+    const cajaChips = document.getElementById('saboresChips');
+    const cajaDescripciones = document.getElementById('saboresDescripciones');
+    const escenario = document.getElementById('boliEscenario');
+    if (!riel || !interno || !cajaChips || !cajaDescripciones) return;
 
-    // Nivel inicial en 0, no en -1: así evitamos un crossfade innecesario
-    // hacia la misma imagen en el primer scroll
-    let ultimoNivel = 0;
-    let transicionEnCurso = false;
-    let nivelPendiente = null;
-    let nivelActual = 0;
-    let scrollTicking = false;
+    let chips = [];
+    let descripciones = [];
+    let bolis = [];
+    let activo = -1;
+    let agendado = false;
 
-    if (layerA) {
-        layerA.style.backgroundImage = `url("${freezerLevels[0]}")`;
+    // Cuánto scroll hay disponible mientras el paquete está fijo
+    function recorrido() {
+        return Math.max(1, riel.offsetHeight - interno.offsetHeight);
     }
 
-    // Calcula el nivel con "memoria" de hacia dónde vienes,
-    // para que no oscile cuando el scroll tiembla justo en el borde
-    function calcularNivelConHisteresis(progress, nivelAnterior) {
-        const bordes = [0.15, 0.40, 0.65, 0.85];
-        let nivel = 0;
-        for (let i = 0; i < bordes.length; i++) {
-            const borde = bordes[i];
-            // Si ya estabas por encima de este borde, hace falta bajar MÁS
-            // para volver a cruzarlo (evita el parpadeo al oscilar cerca del límite)
-            const umbral = nivelAnterior > i ? borde - margenHisteresis : borde + margenHisteresis;
-            if (progress > umbral) nivel = i + 1;
-        }
-        return nivel;
+    function irASabor(indice) {
+        const topFijo = parseFloat(getComputedStyle(interno).top) || 0;
+        const inicioRiel = riel.getBoundingClientRect().top + window.scrollY - topFijo;
+        // Centro del tramo de ese sabor
+        const destino = inicioRiel + recorrido() * ((indice + 0.5) / chips.length);
+        window.scrollTo({ top: destino, behavior: SIN_ANIMACIONES ? 'auto' : 'smooth' });
     }
 
-    // Ejecuta el crossfade entre capas hacia el nivel indicado
-    function ejecutarCrossfade(nivelDestino) {
-        if (!capaOculta) return;
+    function construir() {
+        const sabores = Tienda.config.sabores;
 
-        transicionEnCurso = true;
-
-        // La capa entrante siempre se coloca POR ENCIMA de la activa,
-        // así al aparecer va tapando la imagen vieja en vez de dejar
-        // un hueco donde se veía el fondo azul oscuro del body
-        capaOculta.style.zIndex = '2';
-        capaActiva.style.zIndex = '1';
-
-        // Reseteamos la capa que va a entrar a su estado neutral,
-        // SIN transición, para que no arrastre el movimiento de la
-        // última vez que fue la capa activa (eso era la causa del "tilde")
-        capaOculta.style.transition = 'none';
-        capaOculta.style.transform = 'scale(1.015)';
-        capaOculta.style.backgroundPosition = 'center 50%';
-        capaOculta.style.backgroundImage = `url("${freezerLevels[nivelDestino]}")`;
-        capaOculta.style.filter = 'brightness(.9) blur(2px)';
-        capaOculta.style.opacity = '0';
-
-        // Forzamos al navegador a aplicar ese reseteo ya mismo,
-        // antes de reactivar la transición normal
-        void capaOculta.offsetWidth;
-
-        // Curva más suave (ease-in-out) y duración mayor: se siente como
-        // una disolución de cine, no como un corte
-        capaOculta.style.transition = 'opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), filter 1.1s cubic-bezier(0.4, 0, 0.2, 1), transform 1.1s cubic-bezier(0.4, 0, 0.2, 1)';
-
-        // Todo cambia EN EL MISMO INSTANTE — ya no hay desfase de un frame
-        capaOculta.style.opacity = '1';
-        capaOculta.style.filter = 'brightness(1) blur(0px)';
-        capaOculta.style.transform = 'scale(1)';
-
-        // Ya NO apagamos la capa activa: se queda 100% visible debajo,
-        // cubierta por la nueva imagen que va apareciendo encima.
-        // Así siempre hay una imagen sólida en pantalla, sin huecos.
-
-        const temp = capaActiva;
-        capaActiva = capaOculta;
-        capaOculta = temp;
-
-        // Esperamos lo mismo que dura la transición de opacidad (.8s)
-        setTimeout(() => {
-            transicionEnCurso = false;
-
-            // Si mientras tanto el usuario siguió scrolleando y hay
-            // un nivel más reciente pendiente, saltamos directo a ese
-            if (nivelPendiente !== null && nivelPendiente !== nivelDestino) {
-                const siguiente = nivelPendiente;
-                nivelPendiente = null;
-                ejecutarCrossfade(siguiente);
-            } else {
-                nivelPendiente = null;
-            }
-        }, 800);
-    }
-
-    // Todo el trabajo pesado del scroll vive aquí, y solo se ejecuta
-    // una vez por frame gracias al requestAnimationFrame de más abajo
-    function procesarScroll() {
-        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress    = totalHeight > 0 ? window.scrollY / totalHeight : 0;
-
-        // Parallax controlado del Hero
-        if (hero) hero.style.transform = `translateY(${window.scrollY * 0.25}px)`;
-
-        // Revelador sutil de secciones (Fade In Direccional)
-        // Una vez revelada, ya no se vuelve a leer su layout en cada frame
-        if (!saboresRevelada && seccionSabores && seccionSabores.getBoundingClientRect().top < window.innerHeight * 0.85) {
-            seccionSabores.classList.add('seccion-visible');
-            saboresRevelada = true;
-        }
-        if (!comboRevelado && seccionCombo && seccionCombo.getBoundingClientRect().top < window.innerHeight * 0.85) {
-            seccionCombo.classList.add('seccion-visible');
-            comboRevelado = true;
-        }
-
-        // Mutación controlada de la paleta HSL nocturna
-        const hue = Math.round(210 + progress * 30);
-        const sat = Math.round(60  + progress * 30);
-        const lig = Math.round(6   - progress * 3);
-        body.style.setProperty('--scroll-hue', hue);
-        body.style.setProperty('--scroll-bg', `hsl(${hue}, ${sat}%, ${lig}%)`);
-
-        // Niveles de congelamiento, con histéresis anti-parpadeo
-        const nivel = calcularNivelConHisteresis(progress, nivelActual);
-        nivelActual = nivel;
-
-        if (overlay) overlay.dataset.level = nivel;
-
-        // Cambia de imagen solo cuando cruzas de nivel (sube o baja)
-        if (nivel !== ultimoNivel) {
-
-            ultimoNivel = nivel;
-
-            if (transicionEnCurso) {
-                // Ya hay un crossfade en marcha: solo guardamos a dónde
-                // queremos llegar realmente, y lo aplicamos cuando termine.
-                nivelPendiente = nivel;
-            } else {
-                ejecutarCrossfade(nivel);
-            }
-        }
-
-        // DESLIZAMIENTO CONTINUO: dentro de cada nivel, la imagen activa
-        // se desplaza suavemente según cuánto has scrolleado en esa banda.
-        const inicioBanda = bandas[nivel];
-        const finBanda = bandas[nivel + 1];
-        const progresoLocal = Math.min(1, Math.max(0,
-            (progress - inicioBanda) / (finBanda - inicioBanda)
-        ));
-
-        const desplazamientoY = 50 - (progresoLocal * 8); // se mueve 8% dentro de la banda
-        const escala = 1 + (progresoLocal * 0.04);         // leve zoom acompañando el pan
-
-        if (capaActiva) {
-            capaActiva.style.backgroundPosition = `center ${desplazamientoY}%`;
-            capaActiva.style.transform = `scale(${escala})`;
-        }
-
-        // Sincronización de clases atmosféricas
-        body.classList.remove('arctic-mode', 'frost-level-1', 'frost-level-2', 'frost-level-3');
-        if (nivel >= 1) body.classList.add('arctic-mode');
-        if (nivel >= 2) body.classList.add('frost-level-1');
-        if (nivel >= 3) body.classList.add('frost-level-2');
-        if (nivel >= 4) body.classList.add('frost-level-3');
-
-        // Modificador físico de velocidad de los copos
-        const factorVel = [1, 0.8, 0.6, 0.4, 0.22][nivel];
-        copos.forEach(c => {
-            if (!c.dataset.durBase) c.dataset.durBase = parseFloat(c.style.animationDuration);
-            c.style.animationDuration = `${c.dataset.durBase * factorVel}s`;
+        chips = sabores.map((sabor, i) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'chip-sabor';
+            chip.textContent = sabor.nombre;
+            chip.style.setProperty('--c', sabor.color);
+            chip.addEventListener('click', () => irASabor(i));
+            return chip;
         });
+        descripciones = sabores.map((sabor) => {
+            const p = document.createElement('p');
+            p.className = 'sabor-desc';
+            p.textContent = sabor.descripcion || sabor.nombre;
+            return p;
+        });
+        cajaChips.replaceChildren(...chips);
+        cajaDescripciones.replaceChildren(...descripciones);
 
-        document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(3));
+        // Un boli por sabor, todos apilados en el mismo sitio; el CSS muestra
+        // solo el activo y anima la entrada y la salida.
+        if (escenario) {
+            escenario.querySelectorAll('.boli').forEach(b => b.remove());
+            bolis = sabores.map((sabor) => {
+                const tieneImagen = SABORES_CON_IMAGEN.includes(sabor.id);
+                const boli = document.createElement('div');
+                boli.className = tieneImagen ? 'boli' : 'boli boli-tenido';
+                boli.style.setProperty('--c', sabor.color);
 
-        scrollTicking = false;
+                const img = document.createElement('img');
+                img.src = `img/boli-${tieneImagen ? sabor.id : IMAGEN_NEUTRA}.webp`;
+                img.alt = '';
+                img.width = 720;
+                img.height = 720;
+                img.decoding = 'async';
+                boli.append(img);
+                if (!tieneImagen) boli.append(Object.assign(document.createElement('span'), { className: 'boli-tinte' }));
+                return boli;
+            });
+            escenario.append(...bolis);
+        }
+
+        // La pista habla de "probar cada sabor": se ajusta al número real
+        poner('saboresPista', `Desliza para probar los ${sabores.length} sabores · ¿cuál es tu favorito?`);
+
+        activo = -1;
+        actualizar();
     }
 
-    // El listener real solo agenda procesarScroll una vez por frame,
-    // sin importar cuántas veces dispare el navegador el evento scroll
+    function activar(indice) {
+        if (indice === activo) return;
+        activo = indice;
+        chips.forEach((chip, i) => {
+            chip.classList.toggle('activo', i === indice);
+            chip.setAttribute('aria-pressed', String(i === indice));
+        });
+        descripciones.forEach((d, i) => d.classList.toggle('activo', i === indice));
+
+        // Los que ya pasaron salen por la izquierda; los que faltan esperan a la derecha
+        bolis.forEach((b, i) => {
+            b.classList.toggle('activo', i === indice);
+            b.classList.toggle('pasado', i < indice);
+        });
+        if (escenario) {
+            const sabor = Tienda.config.sabores[indice];
+            escenario.style.setProperty('--c', sabor.color);
+            escenario.setAttribute('aria-label', `Mini boli de ${sabor.nombre}`);
+        }
+    }
+
+    function actualizar() {
+        agendado = false;
+        if (chips.length === 0) return;
+        const topFijo = parseFloat(getComputedStyle(interno).top) || 0;
+        const avanzado = topFijo - riel.getBoundingClientRect().top;
+        const progreso = Math.min(0.999, Math.max(0, avanzado / recorrido()));
+        activar(Math.floor(progreso * chips.length));
+    }
+
+    function agendar() {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(actualizar);
+    }
+
+    window.addEventListener('scroll', agendar, { passive: true });
+    window.addEventListener('resize', agendar);
+
+    repintarSabores = construir;
+    construir();
+}
+
+// ==========================================================================
+// ESCARCHA — un velo de hielo en los bordes que se intensifica al bajar.
+// Solo cambia la opacidad de una capa fija: no repinta la página.
+// ==========================================================================
+function inicializarEscarcha() {
+    const escarcha = document.getElementById('escarcha');
+    if (!escarcha) return;
+
+    let agendado = false;
+    let ultimo = -1;
+
+    function actualizar() {
+        agendado = false;
+        const alto = document.documentElement.scrollHeight - window.innerHeight;
+        const progreso = alto > 0 ? Math.min(1, Math.max(0, window.scrollY / alto)) : 0;
+        const redondeado = Math.round(progreso * 50) / 50;
+        if (redondeado !== ultimo) {
+            ultimo = redondeado;
+            escarcha.style.opacity = redondeado;
+        }
+    }
+
     window.addEventListener('scroll', () => {
-        if (!scrollTicking) {
-            scrollTicking = true;
-            requestAnimationFrame(procesarScroll);
-        }
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(actualizar);
     }, { passive: true });
+    actualizar();
 }
 
 // ==========================================================================
-// VENTISCA INTERACTIVA (GENERADOR EN TIEMPO REAL)
+// NIEVE — pocos copos, animados solo con transform (barato para el móvil)
 // ==========================================================================
-function spawnPerfectSnowStorm() {
-    const container = document.getElementById('emojiStorm');
-    if (!container) return;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    const TOTAL_COPOS = 14; // reducido de 22: menos animaciones infinitas simultáneas en equipos de gama baja
-    const EMOJIS_FRIO = ['❄️'];
+function crearNieve() {
+    const contenedor = document.getElementById('nieve');
+    if (!contenedor || SIN_ANIMACIONES) return;
 
-    for (let i = 0; i < TOTAL_COPOS; i++) {
-        const copo = document.createElement('div');
-        copo.classList.add('copo-nieve');
-        copo.style.animationName = 'caerCopoHelado';
+    const totalCopos = ES_MOVIL.matches ? 7 : 12;
+    for (let i = 0; i < totalCopos; i++) {
+        const copo = document.createElementNS(SVG_NS, 'svg');
+        const uso = document.createElementNS(SVG_NS, 'use');
+        uso.setAttribute('href', '#copo');
+        copo.appendChild(uso);
+        copo.setAttribute('class', 'copo-nieve');
         copo.style.left = `${Math.random() * 100}%`;
-
-        const size = Math.random() * 1.3 + 0.6;
-        copo.style.fontSize = `${size}rem`;
-        copo.style.opacity = `${Math.random() * 0.5 + 0.3}`;
-
-        const duracion = Math.random() * 7 + 5;
-        const retraso  = Math.random() * 10;
-        copo.style.animationDuration = `${duracion}s`;
-        copo.style.animationDelay    = `-${retraso}s`;
-
-        copo.innerText = EMOJIS_FRIO[Math.floor(Math.random() * EMOJIS_FRIO.length)];
-        container.appendChild(copo);
+        const lado = `${(Math.random() * 1.1 + 0.7).toFixed(2)}rem`;
+        copo.style.width = lado;
+        copo.style.height = lado;
+        copo.style.opacity = (Math.random() * 0.4 + 0.25).toFixed(2);
+        copo.style.animationDuration = `${(Math.random() * 8 + 9).toFixed(1)}s`;
+        copo.style.animationDelay = `-${(Math.random() * 15).toFixed(1)}s`;
+        contenedor.appendChild(copo);
     }
 }
 
 // ==========================================================================
-// ENMASCARAMIENTO Y CALIBRACIÓN DE HOVER INTELIGENTE
-// ==========================================================================
-// Zonas calibradas a mano en DevTools (% relativo a .paquete-horizontal-wrapper,
-// que coincide con el tamaño real de la imagen).
-const CALIBRACION_SABORES = {
-    banana: { top: 13, left: 10, width: 19, height: 65 },
-    chicle: { top: 19, left: 29, width: 18, height: 60 },
-    coco:   { top: 22, left: 47, width: 15, height: 60},
-    mantecado: {top: 24, left: 62, width: 16, height: 59},
-    champagne: {top: 26, left: 78, width: 15, height: 59}
-};
-
-function calibrarHoverSabores() {
-    const img = document.querySelector('.paquete-horizontal-img');
-    const wrapper = document.querySelector('.paquete-horizontal-wrapper');
-    const zonas = document.querySelectorAll('.zona-sabor-hover');
-
-    if (!img || !wrapper || zonas.length === 0) return;
-
-    function ajustarZonas() {
-        zonas.forEach((zona) => {
-            const calibrada = CALIBRACION_SABORES[zona.dataset.sabor];
-            if (!calibrada) return;
-
-            zona.style.top    = `${calibrada.top}%`;
-            zona.style.left   = `${calibrada.left}%`;
-            zona.style.width  = `${calibrada.width}%`;
-            zona.style.height = `${calibrada.height}%`;
-        });
-    }
-
-    // Solo medimos cuando la imagen YA tiene dimensiones reales
-    if (img.complete && img.naturalWidth !== 0) {
-        ajustarZonas();
-    } else {
-        img.addEventListener('load', ajustarZonas);
-    }
-
-    window.addEventListener('resize', ajustarZonas);
-    window.addEventListener('load', ajustarZonas); // por fuentes/otros recursos tardíos
-}
-
-// ==========================================================================
-// Desplegar menú hamburguesa en móviles o pantallas inferiores a 768px
+// MENÚ HAMBURGUESA (móvil)
 // ==========================================================================
 function inicializarMenuHamburguesa() {
     const boton = document.getElementById('menu-hamburguesa');
     const menu = document.getElementById('menu');
-
     if (!boton || !menu) return;
 
-    function abrirMenu() {
-        menu.classList.add('show');
-        boton.classList.add('menu-abierto');
-        boton.textContent = '✕';
-    }
-
-    function cerrarMenu() {
-        menu.classList.remove('show');
-        boton.classList.remove('menu-abierto');
-        boton.textContent = '☰';
+    function fijarEstado(abierto) {
+        menu.classList.toggle('show', abierto);
+        boton.classList.toggle('menu-abierto', abierto);
+        boton.setAttribute('aria-expanded', String(abierto));
+        boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
     }
 
     boton.addEventListener('click', (e) => {
         e.stopPropagation();
-        const estaAbierto = menu.classList.contains('show');
-        estaAbierto ? cerrarMenu() : abrirMenu();
+        fijarEstado(!menu.classList.contains('show'));
     });
 
-    // Cierra el menú al hacer clic en cualquier link (mejor UX en móvil)
-    menu.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', cerrarMenu);
-    });
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => fijarEstado(false)));
 
-    // Cierra el menú si se hace clic fuera de él
     document.addEventListener('click', (e) => {
-        if (menu.classList.contains('show') && !menu.contains(e.target) && e.target !== boton) {
-            cerrarMenu();
-        }
+        if (menu.classList.contains('show') && !menu.contains(e.target)) fijarEstado(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') fijarEstado(false);
     });
 }

@@ -2,252 +2,218 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bolis Súper Fríos ❄️ | Sabor Extremo Bajo Cero</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%E2%9D%84%EF%B8%8F</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Bolis Súper Fríos | Mini bolis a domicilio en Medellín</title>
+    <meta name="description" content="Mini bolis de 5 sabores: banana, chicle, coco, mantecado y champagne. Pide tu docena de tiras a domicilio en Medellín y el área metropolitana. Pagas al recibir.">
+    <meta name="theme-color" content="#040812">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bolis Súper Fríos">
+    <meta property="og:description" content="Mini bolis de 5 sabores a domicilio en Medellín y el área metropolitana. Pagas al recibir.">
+    <meta property="og:image" content="https://bolissuperfrios.vercel.app/img/og-bolis.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="img/icono-180.png">
+    <link rel="apple-touch-icon" href="img/icono-180.png">
+    <link rel="preload" as="image" href="img/fondo-navidad-movil.webp" type="image/webp" media="(max-width: 768px)">
+    <link rel="preload" as="image" href="img/fondo-navidad-escritorio.webp" type="image/webp" media="(min-width: 769px)">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<!-- Líneas adicionales para las 5 imágenes -->    
-<div id="freezer-background">
-    <div class="freezer-layer layer-a"></div>
-    <div class="freezer-layer layer-b"></div>
-</div>
+    <!-- ÍCONOS (Lucide, licencia ISC). Van dentro de la página, no en un archivo
+         aparte, para que se vean siempre: también al abrir el HTML directo
+         desde el computador. Uso: <svg class="icono"><use href="#carrito"></use></svg> -->
+    <svg class="sprite-iconos" aria-hidden="true" focusable="false"><symbol id="carrito" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></symbol><symbol id="menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></symbol><symbol id="cerrar" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="copo" viewBox="0 0 24 24"><line x1="2" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="22" /><path d="m20 16-4-4 4-4" /><path d="m4 8 4 4-4 4" /><path d="m16 4-4 4-4-4" /><path d="m8 20 4-4 4 4" /></symbol><symbol id="camion" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></symbol><symbol id="billete" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></symbol><symbol id="escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol><symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol><symbol id="chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol><symbol id="flecha-izq" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol><symbol id="flecha-der" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol><symbol id="flecha-abajo" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></symbol><symbol id="correo" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol><symbol id="ubicacion" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol><symbol id="destello" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" /></symbol></svg>
 
-<div class="bg-base"></div>
-<div class="bg-depth"></div>
-<div class="bg-frost-overlay"></div>
-<div class="bg-particles"></div>
-<div class="blizzard-environment"></div>
-    <!-- Todo tu contenido actual -->
-    <div id="frost-overlay" data-level="0" aria-hidden="true">
-        
-        <div class="frost-gotera frost-gotera-1"></div>
-        <div class="frost-gotera frost-gotera-2"></div>
-        <div class="frost-gotera frost-gotera-3"></div>
-        <div class="frost-gotera frost-gotera-4"></div>
-        
-        <div class="frost-borde frost-top"></div>
-        <div class="frost-borde frost-bottom"></div>
-        <div class="frost-borde frost-left"></div>
-        <div class="frost-borde frost-right"></div>
-        <div class="frost-vignette"></div>
-    </div>
+
+    <!-- FONDO: una sola imagen fija + escarcha que crece con el scroll + nieve -->
+    <div class="fondo" aria-hidden="true"></div>
+    <div class="escarcha" id="escarcha" aria-hidden="true"></div>
+    <div class="nieve" id="nieve" aria-hidden="true"></div>
 
     <header class="main-header">
         <div class="header-container">
-
-
-            <!-- LOGO EN HEADER -->
-            <a href="#" class="logo-mini-container">
-                <img src="img/logoSF.webp" alt="Bolis Logo" class="logo-mini-img">
+            <a href="#inicio" class="logo-mini-container" aria-label="Bolis Súper Fríos, ir al inicio">
+                <img src="img/logoSF.webp" alt="Bolis Súper Fríos" class="logo-mini-img" width="700" height="189">
             </a>
 
-            <button id="menu-hamburguesa">
-                ☰
-            </button>
-            
-            <nav id="menu" class="nav-links">
+            <nav id="menu" class="nav-links" aria-label="Principal">
                 <a href="#inicio">Inicio</a>
                 <a href="#nuestros-sabores">Sabores</a>
-                <a href="formularioClientes/checkoutCliente.html">Pedidos</a>
+                <a href="#comprar">Comprar</a>
             </nav>
-            
-            <button class="cart-icon" id="cartNavButton" onclick="irAlCheckout()">
-                🛒 <span class="cart-count" id="headerCartCount">0</span>
-            </button>
+
+            <a class="cart-icon" id="cartNavButton" href="leadForm/checkout.html" aria-label="Ver mi pedido">
+                <svg class="icono" aria-hidden="true"><use href="#carrito"></use></svg>
+                <span class="cart-count" id="headerCartCount">0</span>
+            </a>
+
+            <button type="button" id="menu-hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg class="icono icono-menu" aria-hidden="true"><use href="#menu"></use></svg><svg class="icono icono-cerrar" aria-hidden="true"><use href="#cerrar"></use></svg></button>
         </div>
     </header>
 
-    <!--
-        DIAMANTES DE ESQUINA — fijos justo debajo del header, sobresalen del borde superior.
-        Los 2 superiores están anclados a top: altura del header (~72px).
-        Los 2 inferiores siguen en las esquinas bajas.
-    -->
-    <div class="corner-diamonds-layer">
+    <!-- Cristales de hielo decorativos en las esquinas -->
+    <div class="corner-diamonds-layer" aria-hidden="true">
         <div class="corner-diamond corner-diamond--tl"></div>
         <div class="corner-diamond corner-diamond--tr"></div>
         <div class="corner-diamond corner-diamond--bl"></div>
         <div class="corner-diamond corner-diamond--br"></div>
     </div>
 
-    
-    <div class="floaties-layer" id="emojiStorm"></div>
+    <main class="page-container">
 
-    <div class="page-container">
-        
         <section class="hero-welcome-section" id="inicio">
-            <div class="logo-bolis-container">
-                <div class="gotera-splash gotera-amarilla gotera-1"></div>
-                <div class="gotera-splash gotera-fucsia gotera-2"></div>
-                <div class="gotera-splash gotera-azul gotera-3"></div>
+            <h1 class="logo-bolis-container" aria-label="Bolis Súper Fríos">
+                <span class="gotera-splash gotera-amarilla gotera-1" aria-hidden="true"></span>
+                <span class="gotera-splash gotera-fucsia gotera-2" aria-hidden="true"></span>
+                <span class="gotera-splash gotera-azul gotera-3" aria-hidden="true"></span>
 
-                <span class="letra-bolis letra-b">B</span>
-                <span class="letra-bolis letra-o">o</span>
-                <span class="letra-bolis letra-l">l</span>
-                <span class="letra-bolis letra-i">i</span>
-                <span class="letra-bolis letra-s">s</span>
+                <span class="letra-bolis letra-b" aria-hidden="true">B</span>
+                <span class="letra-bolis letra-o" aria-hidden="true">o</span>
+                <span class="letra-bolis letra-l" aria-hidden="true">l</span>
+                <span class="letra-bolis letra-i" aria-hidden="true">i</span>
+                <span class="letra-bolis letra-s" aria-hidden="true">s</span>
 
-                <div class="gotera-splash gotera-fucsia gotera-4"></div>
-                <div class="gotera-splash gotera-amarilla gotera-5"></div>
-                <div class="gotera-splash gotera-azul gotera-6"></div>
+                <span class="gotera-splash gotera-fucsia gotera-4" aria-hidden="true"></span>
+                <span class="gotera-splash gotera-amarilla gotera-5" aria-hidden="true"></span>
+                <span class="gotera-splash gotera-azul gotera-6" aria-hidden="true"></span>
+            </h1>
+
+            <div class="tag-super-frios" aria-hidden="true">¡SÚPER FRÍOS!</div>
+
+            <p class="hero-desc">Una experiencia que no encontrarás en otro lugar.</p>
+
+            <div class="hero-acciones">
+                <a href="#comprar" class="btn-principal" id="heroCta">Pedir ahora</a>
+                <a href="#nuestros-sabores" class="btn-secundario">Ver sabores <svg class="icono" aria-hidden="true"><use href="#flecha-abajo"></use></svg></a>
             </div>
-
-            <div class="wrapper-subtítulos">
-                <div class="tag-super-frios">¡SÚPER FRÍOS!</div>
-            </div>
-
-            <p class="hero-desc">
-                Una experiencia que no encontrarás en otro lugar.     
-            </p>
-            <a href="#nuestros-sabores" class="btn-descenso">Nuestro Producto ↓</a>
         </section>
 
+        <!-- SABORES: el paquete queda fijo mientras el scroll pasa por cada
+             sabor. Los botones también se pueden tocar para saltar a uno. -->
         <section class="sabores-section" id="nuestros-sabores">
-            <p class="section-header-tag"></p>
-            <h2 class="section-main-title">Mini Bolis</h2>
-            
-            <div class="banner-interactivo-container">
-                <h3 class="banner-interactivo-title">Paquete x5 mini Bolis Glaciales</h3>
-                
-                <div class="paquete-horizontal-wrapper">
-                    <img src="img/paq-bolis-sf.webp" alt="Paquete Estación Central Horizontal" class="paquete-horizontal-img">
+            <div class="paquete-scroll-pin" id="rielSabores">
+                <div class="paquete-pin-inner">
+                    <h2 class="section-main-title">Mini Bolis</h2>
 
-                    <!-- Fixed: Espacios de los sabores corregidos -->
-                   <div class="zona-sabor-hover" data-sabor="banana" style="top: 70px; left: 100px; width: 130px; height: 200px;">
-                        <div class="tooltip-sabor-popup">
-                            <span class="tooltip-badge-sabor color-banana">Banana</span>
-                            <p class="tooltip-desc-sabor">Sí... es fucsia. Nosotros tampoco sabemos por qué, pero sabe increíblemente a banana. 🍌🩷</p>
-                        </div>
+                    <!-- Escenario: un mini boli grande por sabor. logica.js crea una
+                         imagen por cada sabor de la configuración y muestra la activa. -->
+                    <div class="boli-escenario" id="boliEscenario" role="img" aria-label="Mini boli">
+                        <div class="boli-resplandor"></div>
                     </div>
 
-                    <div class="zona-sabor-hover" data-sabor="chicle" style="top: 44.8687px; left: 158.4px; width: 93.4px; height: 154.622px;">
-                        <div class="tooltip-sabor-popup">
-                            <span class="tooltip-badge-sabor color-chicle">Chicle</span>
-                            <p class="tooltip-desc-sabor">Crea y despierta recuerdos. Dulce, intenso y nunca pierde su sabor. 🍬💙</p>
-                        </div>
-                    </div>
+                    <!-- Botones y descripciones: los arma logica.js con los sabores
+                         de la configuración (editables desde el panel) -->
+                    <div class="sabores-chips" id="saboresChips" role="group" aria-label="Sabores"></div>
 
-                    <div class="zona-sabor-hover" data-sabor="coco" style="top: 50.8687px; left: 252.8px; width: 82.4px; height: 154.622px;">
-                        <div class="tooltip-sabor-popup">
-                            <span class="tooltip-badge-sabor color-coco">Coco</span>
-                            <p class="tooltip-desc-sabor">No incluye playa... pero el sabor hace el resto. 🥥 🌴</p>
-                        </div>
-                    </div>
+                    <div class="sabores-descripciones" id="saboresDescripciones" aria-live="polite"></div>
 
-                    <div class="zona-sabor-hover" data-sabor="mantecado" style="top: 56.8687px; left: 334.2px; width: 87.4px; height: 153.622px;">
-                        <div class="tooltip-sabor-popup">
-                            <span class="tooltip-badge-sabor color-mantecado">Mantecado</span>
-                            <p class="tooltip-desc-sabor">El sabor de siempre, cremoso, suave e imposible de olvidar. 🍦 💛</p>
-                        </div>
-                    </div>
-                            <!-- FALTA CHAMPAGNE -->
-                     <div class="zona-sabor-hover" data-sabor="champagne" style="top: 62.8687px; left: 417.6px; width: 80.4px; height: 154.622px;">
-                        <div class="tooltip-sabor-popup">
-                            <span class="tooltip-badge-sabor color-champagne">Champagne</span>
-                            <p class="tooltip-desc-sabor">Refrescante, diferente y con un toque elegante que lo hace único. 🥂 ❄️</p>
-                        </div>
-                    </div>
+                    <p class="sabores-pista" id="saboresPista">Desliza para probar cada sabor · ¿cuál es tu favorito?</p>
                 </div>
-
-                <p class="paquete-instruccion-sabores">Toca cada color del paquete para descubrir su sabor</p>
             </div>
-        </section> 
+        </section>
 
-        <section class="combo-pack-section">
+        <section class="combo-pack-section" id="comprar">
             <div class="combo-ice-container">
-                <div class="combo-price-badge combo-price-animado">
-                    <span class="price-currency">$</span>24.000
+                <div class="combo-price-badge">
+                    <span class="price-currency">$</span><span id="precioEtiqueta">24.000</span>
                 </div>
 
                 <div class="combo-grid-layout">
                     <div class="combo-info-side">
-                        <span class="combo-tag">¡La Combinación Perfecta!</span>
-                        <h3 class="combo-main-title">12 tiras x5 mini bolis</h3>
-                        <p class="combo-description">
-                            Llévate la experiencia helada completa a un precio extremo. Este paquete especial está diseñado para los verdaderos exploradores del sabor.
+                        <span class="combo-tag">¡La combinación perfecta!</span>
+                        <h2 class="combo-main-title" id="comboTitulo">12 tiras x5 mini bolis</h2>
+                        <p class="combo-description" id="comboDescripcion">
+                            Una docena de tiras con los 5 sabores: 60 mini bolis para llevarte la experiencia helada completa.
                         </p>
-                        
-                        <div class="combo-features-list">
-                            <div class="feature-pill">🌈 Sabor de principio a fín </div>
-                            <div class="feature-pill">🌈 Nunca se vuelven un bloque de hielo</div>
-                            <div class="feature-pill">🌈 Sellado térmico</div>
-                        </div>
-
-                        <div class="quantity-controls">
-                            <button class="btn-qty" onclick="cambiarCantidadVisual('combo5x', -1)">-</button>
-                            <span class="qty-display" id="display-combo5x" onclick="activarEdicionCantidad('combo5x')">0</span>
-                            <button class="btn-qty" onclick="cambiarCantidadVisual('combo5x', 1)">+</button>
-
-                            <button class="btn-add-cart" onclick="agregarAlCarrito('combo5x')">
-                                Agregar al carrito
-                            </button>
-                        </div>
                     </div>
 
+                    <ul class="combo-features-list">
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="#destello"></use></svg> Sabor de principio a fin</li>
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="#copo"></use></svg> Nunca se vuelven un bloque de hielo</li>
+                        <li class="feature-pill"><svg class="icono" aria-hidden="true"><use href="#escudo"></use></svg> Sellado térmico</li>
+                    </ul>
+
                     <div class="combo-visual-side">
-                        <div class="combo-preview-window">
-                            <div class="crystal-glance"></div>
-                            <div class="pack-composition-wrapper">
-                                <img src="img/paq-docena-semifondo.webp" class="mini-boli b-chicle combo-img-hover" alt="Bubblegum">
+                        <img src="img/congelador-docena.webp" class="combo-img" alt="Congelador de una tienda lleno de tiras de mini bolis de cinco sabores; una mano saca una tira" width="1113" height="981" loading="lazy" decoding="async">
+                    </div>
+
+                    <div class="combo-compra" id="comboCompra">
+                        <div class="combo-cantidad">
+                            <label for="cantidadDocenas" class="combo-cantidad-label" id="etiquetaCantidad">Docenas</label>
+                            <div class="quantity-controls">
+                                <button type="button" class="btn-qty" id="btnMenos" aria-label="Quitar una docena">−</button>
+                                <input type="number" class="qty-input" id="cantidadDocenas" value="1" min="1" max="500" step="1" inputmode="numeric" autocomplete="off">
+                                <button type="button" class="btn-qty" id="btnMas" aria-label="Agregar una docena">+</button>
                             </div>
-                            <div class="pack-floor-shadow"></div>
                         </div>
+
+                        <p class="combo-total" aria-live="polite">
+                            <span id="comboTotalDetalle">12 tiras</span>
+                            <strong id="comboTotalPrecio">$24.000</strong>
+                        </p>
+
+                        <button type="button" class="btn-principal btn-pedir" id="btnPedirAhora">Pedir ahora <svg class="icono" aria-hidden="true"><use href="#flecha-der"></use></svg></button>
+                        <p class="combo-confianza"><span><svg class="icono" aria-hidden="true"><use href="#billete"></use></svg> Pagas al recibir</span><span><svg class="icono" aria-hidden="true"><use href="#camion"></use></svg> <span id="comboEnvio">Domicilio sin costo</span></span></p>
                     </div>
                 </div>
             </div>
         </section>
 
+    </main>
+
+    <footer class="main-footer" id="pie">
+        <div class="footer-cta">
+            <p class="footer-cta-titulo">¿Listo para refrescarte?</p>
+            <div class="footer-cta-acciones">
+                <a href="leadForm/checkout.html" class="btn-principal">Hacer mi pedido</a>
+                <a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="btn-secundario btn-secundario--whatsapp"><svg class="icono" aria-hidden="true"><use href="#chat"></use></svg> WhatsApp</a>
+            </div>
+        </div>
+
+        <div class="footer-grid">
+            <div class="footer-col branding-block">
+                <img src="img/logoSF.webp" alt="Bolis Súper Fríos" class="logo-footer-img" width="700" height="189" loading="lazy">
+                <p class="footer-description">
+                    Estamos en constante crecimiento distribuyendo sensaciones heladas de alta calidad en Medellín y toda el area metropolitana.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h3>Contáctanos</h3>
+                <ul class="footer-lista">
+                    <li><a href="https://wa.me/573193833335" target="_blank" rel="noopener" class="footer-link"><svg class="icono" aria-hidden="true"><use href="#chat"></use></svg> +57 319 383 3335</a></li>
+                    <li><a href="mailto:bolissuperfrios@gmail.com" class="footer-link"><svg class="icono" aria-hidden="true"><use href="#correo"></use></svg> bolissuperfrios@gmail.com</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Entregas</h3>
+                <ul class="footer-lista">
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="#ubicacion"></use></svg> Medellín, Itaguí, Envigado y Sabaneta</li>
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="#billete"></use></svg> Pagas contraentrega</li>
+                    <li class="footer-dato"><svg class="icono" aria-hidden="true"><use href="#copo"></use></svg> Mantener congelados</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-copyright">
+            <span>© 2026 Bolis Súper Fríos. Todos los derechos reservados.</span>
+            <a href="#inicio" class="footer-arriba">Volver arriba</a>
+        </div>
+    </footer>
+
+    <!-- Barra de compra fija (solo móvil): aparece cuando el botón de compra
+         no está a la vista, para que comprar siempre quede a un toque. -->
+    <div class="barra-compra" id="barraCompra" aria-hidden="true">
+        <div class="barra-compra-info">
+            <span class="barra-compra-nombre" id="barraCompraNombre">Docena de mini bolis</span>
+            <strong class="barra-compra-precio" id="barraCompraPrecio">$24.000</strong>
+        </div>
+        <button type="button" class="btn-principal" id="btnPedirBarra" tabindex="-1">Pedir ahora</button>
     </div>
 
-    <footer class="main-footer">
-
-    <div class="footer-grid">
-        <div class="footer-col branding-block">
-            <div class="logo-footer-container">
-                <img src="img/logoSF.webp" alt="Bolis Logo" class="logo-footer-img">
-            </div>
-            <p class="footer-description">
-                Estamos en constante crecimiento distribuyendo sensaciones heladas de alta calidad en Medellín y toda el area metropolitana. 
-            </p>
-        </div>
-
-        <div class="footer-col">
-            <h5>Contáctanos</h5>
-            <div class="social-vertical-list">
-                <a href="mailto:bolissuperfrios@gmail.com" target="_blank" class="social-link">
-                    <img src="img/icons/gmail.png" alt="Gmail"> Soporte: bolissuperfrios@gmail.com
-                </a>
-                <a href="https://wa.me/573193833335" target="_blank" class="social-link">
-                    <img src="img/icons/whatsapp.png" alt="WhatsApp"> Pedidos: +57 319-383-3335
-                </a>
-            </div>
-        </div>
-
-        <div class="footer-col">
-            <h5>Pedidos y Entregas</h5>
-            <div class="footer-acciones-grid">
-                <div class="footer-action-card">
-                    <div class="footer-action-title">Clientes</div>
-                    <p class="txt-direccion">
-                        Si eres cliente nuevo o fidelizado puedes realizar tu pedido por los siguientes medios.
-                    </p>
-                    <div class="footer-links-inline">
-                        <a href="formularioClientes/checkoutCliente.html" class="footer-pill-link">Formulario Clientes</a>
-                        <a href="https://wa.me/573193833335" target="_blank" class="footer-pill-link footer-pill-link--whatsapp">WhatsApp</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div> <!-- ← CIERRE del footer-grid -->
-
-    <!-- El copyright va FUERA del grid para que ocupe toda la línea -->
-    <div class="footer-copyright">
-        © 2026 Bolis Súper Fríos. Todos los derechos reservados. Diseñado para mitigar el calor con estilo.
-    </div>
-
-</footer>
-
+    <script src="tienda.js"></script>
     <script src="logica.js"></script>
 </body>
 </html>
