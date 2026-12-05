@@ -240,6 +240,7 @@ function inicializarSabores() {
                 const img = document.createElement('img');
                 img.src = `img/boli-${tieneImagen ? sabor.id : IMAGEN_NEUTRA}.webp`;
                 img.alt = '';
+                img.draggable = false;
                 img.width = 720;
                 img.height = 720;
                 img.decoding = 'async';
@@ -249,9 +250,6 @@ function inicializarSabores() {
             });
             escenario.append(...bolis);
         }
-
-        // La pista habla de "probar cada sabor": se ajusta al número real
-        poner('saboresPista', `Desliza para probar los ${sabores.length} sabores · ¿cuál es tu favorito?`);
 
         activo = -1;
         actualizar();
@@ -271,6 +269,10 @@ function inicializarSabores() {
             b.classList.toggle('activo', i === indice);
             b.classList.toggle('pasado', i < indice);
         });
+        if (flechaAnterior) {
+            flechaAnterior.disabled = indice <= 0;
+            flechaSiguiente.disabled = indice >= chips.length - 1;
+        }
         if (escenario) {
             const sabor = Tienda.config.sabores[indice];
             escenario.style.setProperty('--c', sabor.color);
@@ -295,6 +297,72 @@ function inicializarSabores() {
 
     window.addEventListener('scroll', agendar, { passive: true });
     window.addEventListener('resize', agendar);
+
+    // ----------------------------------------------------------------------
+    // También hacia los lados: deslizar el dedo (o arrastrar con el mouse)
+    // sobre el boli, o deslizar de lado en el trackpad, pasa de sabor. Lo
+    // vertical sigue siendo scroll normal (CSS: touch-action: pan-y).
+    // Todo termina en irASabor(), así el scroll y el sabor nunca se desfasan.
+    // ----------------------------------------------------------------------
+    const moverSabor = (paso) => {
+        if (chips.length === 0) return;
+        const destino = Math.min(chips.length - 1, Math.max(0, activo + paso));
+        if (destino !== activo) irASabor(destino);
+    };
+
+    let flechaAnterior = null;
+    let flechaSiguiente = null;
+    // Las flechas y el deslizar van en el contenedor, no dentro del escenario:
+    // el escenario es role="img" y lo que va adentro no lo leen los lectores de pantalla.
+    const carrusel = document.getElementById('boliCarrusel');
+    if (escenario && carrusel) {
+        const flecha = (clase, icono, etiqueta, paso) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `boli-flecha ${clase}`;
+            b.setAttribute('aria-label', etiqueta);
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('class', 'icono');
+            svg.setAttribute('aria-hidden', 'true');
+            const uso = document.createElementNS(SVG_NS, 'use');
+            uso.setAttribute('href', `#${icono}`);
+            svg.append(uso);
+            b.append(svg);
+            b.addEventListener('click', () => moverSabor(paso));
+            carrusel.append(b);
+            return b;
+        };
+        flechaAnterior = flecha('boli-flecha--anterior', 'flecha-izq', 'Sabor anterior', -1);
+        flechaSiguiente = flecha('boli-flecha--siguiente', 'flecha-der', 'Sabor siguiente', 1);
+
+        const UMBRAL_PX = 40;
+        let inicio = null;
+        carrusel.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.boli-flecha')) return;
+            inicio = { x: e.clientX, y: e.clientY };
+        });
+        carrusel.addEventListener('pointerup', (e) => {
+            if (!inicio) return;
+            const dx = e.clientX - inicio.x;
+            const dy = e.clientY - inicio.y;
+            inicio = null;
+            // Solo cuenta si fue claramente de lado (no un intento de scroll)
+            if (Math.abs(dx) < UMBRAL_PX || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+            moverSabor(dx < 0 ? 1 : -1); // hacia la izquierda = siguiente
+        });
+        carrusel.addEventListener('pointercancel', () => { inicio = null; });
+
+        // Trackpad: un solo cambio por gesto, aunque el gesto mande muchos eventos
+        let ultimoGiro = 0;
+        carrusel.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaX) < 25 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+            e.preventDefault();
+            const ahora = Date.now();
+            if (ahora - ultimoGiro < 700) return;
+            ultimoGiro = ahora;
+            moverSabor(e.deltaX > 0 ? 1 : -1);
+        }, { passive: false });
+    }
 
     repintarSabores = construir;
     construir();
