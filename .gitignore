@@ -2,7 +2,6 @@
 .claude/
 
 # Documentos personales, no van al repositorio
-README.md
 MANUAL-PUESTA-EN-MARCHA.md
 instructiondesign.md
 
@@ -15,3 +14,4 @@ instructiondesign.md
 *.log
 node_modules/
 .vercel/
+NOTAS-INTERNAS.md
