@@ -21,7 +21,6 @@ let repintarCompra = () => {};
 let repintarSabores = () => {};
 
 document.addEventListener('DOMContentLoaded', () => {
-    inicializarMenuHamburguesa();
     inicializarSabores();
     inicializarCompra();
     inicializarBarraCompra();
@@ -423,34 +422,4 @@ function crearNieve() {
         copo.style.animationDelay = `-${(Math.random() * 15).toFixed(1)}s`;
         contenedor.appendChild(copo);
     }
-}
-
-// ==========================================================================
-// MENÚ HAMBURGUESA (móvil)
-// ==========================================================================
-function inicializarMenuHamburguesa() {
-    const boton = document.getElementById('menu-hamburguesa');
-    const menu = document.getElementById('menu');
-    if (!boton || !menu) return;
-
-    function fijarEstado(abierto) {
-        menu.classList.toggle('show', abierto);
-        boton.classList.toggle('menu-abierto', abierto);
-        boton.setAttribute('aria-expanded', String(abierto));
-        boton.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
-    }
-
-    boton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fijarEstado(!menu.classList.contains('show'));
-    });
-
-    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => fijarEstado(false)));
-
-    document.addEventListener('click', (e) => {
-        if (menu.classList.contains('show') && !menu.contains(e.target)) fijarEstado(false);
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') fijarEstado(false);
-    });
 }

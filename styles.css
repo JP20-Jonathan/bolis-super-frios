@@ -274,34 +274,6 @@ input {
     color: var(--color-cian);
 }
 
-#menu-hamburguesa {
-    display: none;
-    width: 44px;
-    height: 44px;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    border-radius: 12px;
-    cursor: pointer;
-}
-
-#menu-hamburguesa.menu-abierto {
-    color: var(--color-cian);
-    border-color: var(--color-cian);
-}
-
-#menu-hamburguesa .icono-cerrar,
-#menu-hamburguesa.menu-abierto .icono-menu {
-    display: none;
-}
-
-#menu-hamburguesa.menu-abierto .icono-cerrar {
-    display: block;
-}
-
 @media (max-width: 768px) {
     :root {
         --header-h: 64px;
@@ -320,43 +292,9 @@ input {
         margin-left: auto;
     }
 
-    #menu-hamburguesa {
-        display: flex;
-    }
-
-    /* El menú pasa a ser un panel desplegable bajo el header */
+    /* En el celular no hay menú: la página se recorre con scroll y la barra de compra */
     .nav-links {
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        width: 100%;
-        flex-direction: column;
-        gap: 0;
-        padding: 0.4rem 0;
-        background: rgba(4, 8, 18, 0.98);
-        border: 1px solid rgba(0, 240, 255, 0.2);
-        border-radius: 16px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-8px);
-        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-    }
-
-    .nav-links.show {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-    }
-
-    .nav-links a {
-        padding: 1rem 1.5rem;
-        text-align: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .nav-links a:last-child {
-        border-bottom: none;
+        display: none;
     }
 }
 
